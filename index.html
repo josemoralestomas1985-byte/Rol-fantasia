@@ -25,6 +25,8 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 <div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
 <div class="panel"><h3 style="color:#e8b64c">🏘️ Valdemora</h3><div class="dados" style="grid-template-columns:1fr 1fr">
 <button onclick="pueblo()">🏠 Posada y tienda</button><button onclick="guardar(1)">💾 Guardar partida</button>
+<button onclick="habilidad('Buscar')">🔎 Buscar %</button><button onclick="habilidad('Escuchar')">👂 Escuchar %</button>
+<button onclick="habilidad('Sigilo')">🤫 Sigilo %</button><button onclick="habilidad('Libros')">📚 Libros %</button>
 </div></div>
 <div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3><div class="dados">
 <button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button><button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
@@ -46,13 +48,16 @@ const mejor=Object.keys(AT).reduce((a,b)=>AT[a]>=AT[b]?a:b),sug={FUE:"Guerrero o
 $("tiradas").innerHTML=h+`<div style="margin-top:8px">✨ Tu mejor atributo es <b>${mejor} ${AT[mejor]}</b>: te iría bien ser <b>${sug}</b>.</div>`;
 $("btnCrear").disabled=false;$("btnCrear").style.opacity=1;if(navigator.vibrate)navigator.vibrate([40,60,40])}
 function crear(){if(!AT)return tirarAtributos();const p=PL[sel],pv=Math.max(6,p[3]+mod(AT.CON)*2);
-P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0};
-$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
+P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0,cordura:0,cordMax:0,hab:{Buscar:30,Escuchar:30,Sigilo:30,Libros:25},pistas:[]};
+P.cordMax=P.at.SAB*4;P.cordura=P.cordMax;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
 function ficha(){$("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 🛡️ CA ${P.ca}</div>
 <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div><div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
 <div>⭐ Experiencia ${P.xp}/100</div><div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
+<div>🧠 Cordura ${P.cordura||0}/${P.cordMax||0}</div><div class="bar"><div class="fill" style="background:#7d5ba6;width:${P.cordMax?100*P.cordura/P.cordMax:0}%"></div></div>
 ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
-<div style="margin-top:8px;font-size:14px">🎒 ${P.equipo} · 🧪 Pociones: ${P.pociones||0}</div>`;guardar()}
+<div style="margin-top:8px;font-size:14px">🎒 ${P.equipo} · 🧪 Pociones: ${P.pociones||0}</div>
+<div style="font-size:14px;margin-top:6px">🔎 ${Object.entries(P.hab||{}).map(([k,v])=>k+" "+v+"%").join(" · ")}</div>
+${P.pistas&&P.pistas.length?`<div style="font-size:14px;margin-top:6px">📓 Pistas: ${P.pistas.join(" · ")}</div>`:""}`;guardar()}
 const ESC=[
 ["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2]]],
 ["🕳️ Bajas por la cuerda a una caverna húmeda. Dos trasgos con lanzas te cortan el paso.",[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte","DES",12,4,6]]],
@@ -77,9 +82,27 @@ const ESC=[
 ["🧱 Caes a una cripta entre huesos de héroes con la marca del ojo. Arriba sigue la puerta.",[["Subir por las raíces","DES",13,19,19]]],
 ["🏆 ¡El espejo estalla! La torre se desploma. Vuelves con 150 monedas y un mapa de una ciudad sumergida. Eso es el capítulo 3.",[["🎉 Fin del capítulo 2",null,0,0,0]]],
 ["👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque sin recuerdos.",[["↩ Volver a empezar",null,0,0,0]]]];
-function ir(n){escena=n;puedePueblo=1;guardar();$("historia").textContent=ESC[n][0];
+const HORROR={7:["la criatura de ojos amarillos",8],11:["el ojo del medallón",6],15:["la marca del Ojo en los bandidos",4],17:["la estatua que te sigue con la mirada",6],19:["el ojo gigantesco del espejo",12]};
+const PISTAS={3:"El raptor huele a azufre",4:"Huellas con garras, no de trasgo",11:"El Amo colecciona miradas",14:"Romper el espejo libera la aldea",21:"Mapa de una ciudad sumergida"};
+function ir(n){escena=n;puedePueblo=1;guardar();
+if(PISTAS[n]&&P.pistas&&!P.pistas.includes(PISTAS[n])){P.pistas.push(PISTAS[n]);setTimeout(()=>log("📓 Pista anotada: "+PISTAS[n]),50)}
+if(HORROR[n]&&!P["horror"+n]){P["horror"+n]=1;setTimeout(()=>horror(n),60)}$("historia").textContent=ESC[n][0];
 $("opciones").innerHTML=ESC[n][1].map((o,i)=>{if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
 const m=mod(P.at[o[1]]);return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,o[2]-m)}</b> o más · perfecta con <b>${Math.min(20,o[2]+6-m)}</b> o más</small></button>`}).join("")}
+function horror(n){const [que,perdida]=HORROR[n],nec=Math.max(2,12-mod(P.at.SAB));
+$("tirada").innerHTML=`🧠 <b>Horror:</b> ves ${que}. Tirada de cordura: necesitas <b>${nec}</b> o más en el d20 (SAB). Tirando…`;
+rodar(d=>{if(d>=nec){$("tirada").innerHTML=`🧠 Sacaste ${d}: aguantas la mirada. Cordura intacta (${P.cordura}/${P.cordMax}).`}
+else{const pierde=1+Math.floor(Math.random()*perdida);P.cordura=Math.max(0,P.cordura-pierde);
+$("tirada").innerHTML=`😱 Sacaste ${d} y necesitabas ${nec}: pierdes <b>${pierde}</b> de cordura. 🧠 ${P.cordura}/${P.cordMax}`+(P.cordura<=0?"<br>🌀 ¡Tu mente se rompe! Despiertas en la posada, temblando.":"");
+if(P.cordura<=0){P.cordura=Math.floor(P.cordMax/2);P.pv=Math.max(1,Math.floor(P.pv/2));setTimeout(()=>ir(0),2500)}}
+log($("tirada").textContent);ficha()})}
+function habilidad(nombre){if(!P||E){$("tirada").innerHTML="🔎 Ahora no.";return}
+const v=P.hab[nombre],d=1+Math.floor(Math.random()*100);
+$("dadoVisual").textContent="🎲 "+d;
+if(d<=v){const mejora=1+Math.floor(Math.random()*5);P.hab[nombre]=Math.min(95,v+mejora);
+$("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d} de ${v}% ✅ ¡Éxito! La habilidad mejora +${mejora}% (ahora ${P.hab[nombre]}%).`}
+else $("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d} y necesitabas ${v} o menos ❌ Fallo.`;
+log($("tirada").textContent);ficha()}
 function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
 const EN={1:["Dos trasgos","👹",18,12,3,6,30,5,6],2:["Dos trasgos","👹",18,12,3,6,30,5,6],
 7:["Criatura de ojos amarillos","👁️",26,14,5,8,50,9,10],15:["Tres bandidos del Ojo","🥷",24,13,4,6,45,17,18],
@@ -152,7 +175,7 @@ if(avisa)$("tirada").innerHTML="💾 Partida guardada: "+P.nombre+", nivel "+P.n
 function pintarContinuar(){let g=null;try{g=JSON.parse(localStorage.getItem("rol_fantasia_save"))}catch(e){}
 if(g&&g.P)$("continuar").innerHTML=`<button onclick="continuar()">▶ Continuar: ${g.P.ico} ${g.P.nombre} · ${g.P.clase} nivel ${g.P.nivel} · ❤️ ${g.P.pv}/${g.P.pvMax}</button><button class="alt" onclick="borrarPartida()">🗑 Borrar partida guardada</button>`}
 function continuar(){const g=JSON.parse(localStorage.getItem("rol_fantasia_save"));P=g.P;escena=g.escena||0;
-if(P.pociones==null)P.pociones=2;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(escena);
+if(P.pociones==null)P.pociones=2;if(!P.cordMax){P.cordMax=P.at.SAB*4;P.cordura=P.cordMax}if(!P.hab)P.hab={Buscar:30,Escuchar:30,Sigilo:30,Libros:25};if(!P.pistas)P.pistas=[];$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(escena);
 log("▶ Partida recuperada: "+P.nombre)}
 function borrarPartida(){localStorage.removeItem("rol_fantasia_save");$("continuar").innerHTML=""}
 function pueblo(){if(E||!puedePueblo){$("tirada").innerHTML="🏘️ Ahora no: termina primero lo que estás haciendo.";return}
@@ -164,7 +187,7 @@ $("opciones").innerHTML=`<button onclick="descansar()">🏠 Dormir en la posada 
 <button class="alt" onclick="ir(escena)">↩ Volver a la aventura</button>`}
 function descansar(){if(P.pv>=P.pvMax){$("tirada").innerHTML="🏠 Ya estás a tope de vida.";return}
 if(P.oro<10){$("tirada").innerHTML="🏠 No tienes 10 monedas para la posada.";return}
-P.oro-=10;P.pv=P.pvMax;ficha();pueblo();$("tirada").innerHTML="🏠 Duermes como un héroe. ❤️ Vida al máximo."}
+P.oro-=10;P.pv=P.pvMax;P.cordura=Math.min(P.cordMax,(P.cordura||0)+10);ficha();pueblo();$("tirada").innerHTML="🏠 Duermes como un héroe. ❤️ Vida al máximo y 🧠 +10 de cordura."}
 function comprar(q){const precio=q==1?20:100;
 if(q==2&&P.mejCA>=3||q==3&&P.bono>=4){$("tirada").innerHTML="Ya no se puede mejorar más.";return}
 if(P.oro<precio){$("tirada").innerHTML="🪙 No tienes monedas suficientes.";return}
