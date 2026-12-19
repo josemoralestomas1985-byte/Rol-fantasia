@@ -15,7 +15,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 .rodando{animation:r .12s infinite alternate}@keyframes r{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.15)}}
 .oculto{display:none}</style></head><body>
 <h1>⚔️ Rol de Fantasía ⚔️</h1><div class="sub">Fichas, dados y máster</div>
-<div id="p1"><h3 style="color:#e8b64c">1. Elige tu plantilla</h3><div class="grid" id="plantillas"></div>
+<div id="p1"><div id="continuar"></div><h3 style="color:#e8b64c">1. Elige tu plantilla</h3><div class="grid" id="plantillas"></div>
 <h3 style="color:#e8b64c;margin-top:12px">2. Ponle un nombre</h3><input id="nombre" placeholder="Nombre del personaje" maxlength="24">
 <h3 style="color:#e8b64c">3. Tira 3d6 por atributo, a la antigua</h3>
 <div class="panel" id="tiradas">3 dados de 6 por atributo, en orden. Lo que salga, sale.</div>
@@ -23,6 +23,9 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 <button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button></div>
 <div id="p2" class="oculto"><div class="panel" id="ficha"></div>
 <div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
+<div class="panel"><h3 style="color:#e8b64c">🏘️ Valdemora</h3><div class="dados" style="grid-template-columns:1fr 1fr">
+<button onclick="pueblo()">🏠 Posada y tienda</button><button onclick="guardar(1)">💾 Guardar partida</button>
+</div></div>
 <div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3><div class="dados">
 <button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button><button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
 <button onclick="dado(12)">d12</button><button onclick="dado(20)">d20</button><button onclick="dado(100)">d100</button><button onclick="dado(20,1)">2d20</button>
@@ -34,7 +37,7 @@ const PL=[["⚔️","Guerrero","Espada y escudo.",28,16,50,"Espada, escudo, poci
 ["✨","Clérigo","Cura y protege.",24,15,45,"Maza, agua bendita"],
 ["🏹","Arquero","Muerte desde lejos.",21,14,55,"Arco largo, 30 flechas, daga"],
 ["🪓","Bárbaro","Furia pura.",34,13,30,"Hacha grande, pieles"]];
-let sel=0,P=null,escena=0,AT=null,E=null,turno=0,defensa=0;
+let sel=0,P=null,escena=0,AT=null,E=null,turno=0,defensa=0,puedePueblo=0;
 const $=i=>document.getElementById(i),mod=v=>Math.floor((v-10)/2),fmt=v=>(mod(v)>=0?"+":"")+mod(v),d20=()=>1+Math.floor(Math.random()*20);
 function pintar(){$("plantillas").innerHTML=PL.map((p,i)=>`<div class="card ${i==sel?'sel':''}" onclick="sel=${i};pintar()"><div class="ico">${p[0]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="stat"><span>❤️ Vida</span><b>${p[3]}</b></div><div class="stat"><span>🛡️ Armadura</span><b>${p[4]}</b></div></div>`).join("")}
 pintar();
@@ -43,13 +46,13 @@ const mejor=Object.keys(AT).reduce((a,b)=>AT[a]>=AT[b]?a:b),sug={FUE:"Guerrero o
 $("tiradas").innerHTML=h+`<div style="margin-top:8px">✨ Tu mejor atributo es <b>${mejor} ${AT[mejor]}</b>: te iría bien ser <b>${sug}</b>.</div>`;
 $("btnCrear").disabled=false;$("btnCrear").style.opacity=1;if(navigator.vibrate)navigator.vibrate([40,60,40])}
 function crear(){if(!AT)return tirarAtributos();const p=PL[sel],pv=Math.max(6,p[3]+mod(AT.CON)*2);
-P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0};
+P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0};
 $("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
 function ficha(){$("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 🛡️ CA ${P.ca}</div>
 <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div><div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
 <div>⭐ Experiencia ${P.xp}/100</div><div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
 ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
-<div style="margin-top:8px;font-size:14px">🎒 ${P.equipo}</div>`}
+<div style="margin-top:8px;font-size:14px">🎒 ${P.equipo} · 🧪 Pociones: ${P.pociones||0}</div>`;guardar()}
 const ESC=[
 ["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2]]],
 ["🕳️ Bajas por la cuerda a una caverna húmeda. Dos trasgos con lanzas te cortan el paso.",[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte","DES",12,4,6]]],
@@ -74,7 +77,7 @@ const ESC=[
 ["🧱 Caes a una cripta entre huesos de héroes con la marca del ojo. Arriba sigue la puerta.",[["Subir por las raíces","DES",13,19,19]]],
 ["🏆 ¡El espejo estalla! La torre se desploma. Vuelves con 150 monedas y un mapa de una ciudad sumergida. Eso es el capítulo 3.",[["🎉 Fin del capítulo 2",null,0,0,0]]],
 ["👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque sin recuerdos.",[["↩ Volver a empezar",null,0,0,0]]]];
-function ir(n){escena=n;$("historia").textContent=ESC[n][0];
+function ir(n){escena=n;puedePueblo=1;guardar();$("historia").textContent=ESC[n][0];
 $("opciones").innerHTML=ESC[n][1].map((o,i)=>{if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
 const m=mod(P.at[o[1]]);return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,o[2]-m)}</b> o más · perfecta con <b>${Math.min(20,o[2]+6-m)}</b> o más</small></button>`}).join("")}
 function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
@@ -85,7 +88,7 @@ const ARMA={Guerrero:8,Mago:6,Pícaro:6,Clérigo:6,Arquero:8,Bárbaro:12},ATQ={G
 function rodar(cb){const dv=$("dadoVisual");dv.classList.add("rodando");let v=0;
 const a=setInterval(()=>{dv.textContent="🎲 "+d20();if(navigator.vibrate)navigator.vibrate(15);
 if(++v>=8){clearInterval(a);dv.classList.remove("rodando");const d=d20();dv.textContent="🎲 "+d;cb(d)}},80)}
-function combate(){const b=EN[escena];E={n:b[0],ico:b[1],pv:b[2],pvMax:b[2],ca:b[3],atk:b[4],dan:b[5],xp:b[6],ok:b[7],mal:b[8]};turno=1;defensa=0;
+function combate(){puedePueblo=0;const b=EN[escena];E={n:b[0],ico:b[1],pv:b[2],pvMax:b[2],ca:b[3],atk:b[4],dan:b[5],xp:b[6],ok:b[7],mal:b[8]};turno=1;defensa=0;
 const iP=d20()+mod(P.at.DES),iE=d20()+2;
 $("historia").innerHTML=`⚔️ <b>¡Combate por turnos!</b><br>${E.ico} <b>${E.n}</b> · ❤️ ${E.pv}/${E.pvMax} · 🛡️ ${E.ca}<br>🎲 Iniciativa: tú <b>${iP}</b> contra <b>${iE}</b>. ${iP>=iE?"¡Empiezas tú!":"¡Empieza el enemigo!"}`;
 log(`⚔️ Combate contra ${E.n}, iniciativa ${iP} contra ${iE}`);
@@ -94,13 +97,13 @@ function menu(){const at=ATQ[P.clase],m=mod(P.at[at]);
 $("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
 $("opciones").innerHTML=`<button onclick="atacar()">⚔️ Atacar (1d${ARMA[P.clase]})<br><small>${at} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,E.ca-m)}</b> o más · perfecto con <b>${Math.min(20,E.ca+6-m)}</b> (daño doble)</small></button>
 <button onclick="defenderse()">🛡️ Defenderte (+4 armadura)</button>
-<button onclick="pocion()">🧪 Poción (cura 1d8+2)</button>
+<button onclick="pocion()">🧪 Poción x${P.pociones||0} (cura 1d8+2)</button>
 <button onclick="huir()">🏃 Huir (necesitas ${Math.max(2,13-mod(P.at.DES))} o más)</button>`}
 function atacar(){$("opciones").innerHTML="";const at=ATQ[P.clase],m=mod(P.at[at]),nec=Math.max(2,E.ca-m),perf=Math.min(20,E.ca+6-m);
 $("tirada").innerHTML=`🎯 Atacas a ${E.n}: necesitas <b>${nec}</b> o más. Tirando…`;
 rodar(d=>{let t;if(d==1)t="💥 <b>¡PIFIA!</b> Tu arma resbala.";
-else if(d==20||d>=perf){const dan=(1+Math.floor(Math.random()*ARMA[P.clase]))*2+Math.max(0,m);E.pv-=dan;t=`🌟 <b>¡GOLPE PERFECTO!</b> Sacaste ${d}: <b>${dan}</b> de daño.`}
-else if(d>=nec){const dan=1+Math.floor(Math.random()*ARMA[P.clase])+Math.max(0,m);E.pv-=dan;t=`✅ <b>¡Impacto!</b> ${d}${m>=0?"+":""}${m}=${d+m} contra ${E.ca}: <b>${dan}</b> de daño.`}
+else if(d==20||d>=perf){const dan=(1+Math.floor(Math.random()*ARMA[P.clase]))*2+Math.max(0,m)+(P.bono||0);E.pv-=dan;t=`🌟 <b>¡GOLPE PERFECTO!</b> Sacaste ${d}: <b>${dan}</b> de daño.`}
+else if(d>=nec){const dan=1+Math.floor(Math.random()*ARMA[P.clase])+Math.max(0,m)+(P.bono||0);E.pv-=dan;t=`✅ <b>¡Impacto!</b> ${d}${m>=0?"+":""}${m}=${d+m} contra ${E.ca}: <b>${dan}</b> de daño.`}
 else if(d>=nec-3){const dan=1+Math.floor(Math.random()*3);E.pv-=dan;t=`⚠️ <b>Roce:</b> sacaste ${d}, solo <b>${dan}</b> de daño.`}
 else t=`❌ <b>Fallo:</b> sacaste ${d}, necesitabas ${nec}.`;
 $("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));ficha();
@@ -108,8 +111,9 @@ if(E.pv<=0)return victoria();
 $("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
 $("opciones").innerHTML=`<button onclick="turnoE()">▶ Turno del enemigo</button>`})}
 function defenderse(){defensa=4;$("opciones").innerHTML="";$("tirada").innerHTML="🛡️ Te cubres: armadura "+(P.ca+4)+" este turno.";setTimeout(turnoE,700)}
-function pocion(){const c=3+Math.floor(Math.random()*8);P.pv=Math.min(P.pvMax,P.pv+c);$("opciones").innerHTML="";
-$("tirada").innerHTML=`🧪 Recuperas <b>${c}</b> de vida. ❤️ ${P.pv}/${P.pvMax}`;ficha();setTimeout(turnoE,900)}
+function pocion(){if(!P.pociones){$("tirada").innerHTML="🧪 ¡No te quedan pociones! Cómpralas en la tienda de Valdemora.";return}
+P.pociones--;const c=3+Math.floor(Math.random()*8);P.pv=Math.min(P.pvMax,P.pv+c);$("opciones").innerHTML="";
+$("tirada").innerHTML=`🧪 Recuperas <b>${c}</b> de vida. ❤️ ${P.pv}/${P.pvMax} · quedan ${P.pociones}`;ficha();setTimeout(turnoE,900)}
 function huir(){$("opciones").innerHTML="";const nec=Math.max(2,13-mod(P.at.DES));
 $("tirada").innerHTML=`🏃 Huir: necesitas <b>${nec}</b> o más. Tirando…`;
 rodar(d=>{if(d>=nec){$("tirada").innerHTML=`✅ Sacaste ${d}: ¡escapas!`;
@@ -127,7 +131,7 @@ menu()})}
 function victoria(){P.xp+=E.xp;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax}
 $("historia").innerHTML=`🏆 <b>¡Victoria!</b> ${E.n} cae. ⭐ +${E.xp} experiencia.`;log(`🏆 Victoria contra ${E.n}`);ficha();
 const destino=E.ok;E=null;$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`}
-function elegir(i){const o=ESC[escena][1][i];
+function elegir(i){puedePueblo=0;const o=ESC[escena][1][i];
 if(EN[escena]&&(o[0].includes("Atacar")||o[0].includes("luchando")||escena==17))return combate();
 if(!o[1]){P.pv=P.pvMax;ficha();ir(0);return}
 const m=mod(P.at[o[1]]),nec=Math.max(2,o[2]-m),perf=Math.min(20,o[2]+6-m);$("opciones").innerHTML="";
@@ -143,6 +147,32 @@ log(`${g} d20=${d}, necesitabas ${nec} — ${o[0]}`);P.xp+=xp;P.pv=Math.max(1,P.
 if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;log("⭐ ¡Nivel "+P.nivel+"!")}
 if(destino==9)P.oro+=100;if(destino==11)P.pv=Math.min(P.pvMax,P.pv+8);if(destino==21)P.oro+=150;
 ficha();$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`})}
+function guardar(avisa){if(!P)return;try{localStorage.setItem("rol_fantasia_save",JSON.stringify({P,escena}))}catch(e){}
+if(avisa)$("tirada").innerHTML="💾 Partida guardada: "+P.nombre+", nivel "+P.nivel+"."}
+function pintarContinuar(){let g=null;try{g=JSON.parse(localStorage.getItem("rol_fantasia_save"))}catch(e){}
+if(g&&g.P)$("continuar").innerHTML=`<button onclick="continuar()">▶ Continuar: ${g.P.ico} ${g.P.nombre} · ${g.P.clase} nivel ${g.P.nivel} · ❤️ ${g.P.pv}/${g.P.pvMax}</button><button class="alt" onclick="borrarPartida()">🗑 Borrar partida guardada</button>`}
+function continuar(){const g=JSON.parse(localStorage.getItem("rol_fantasia_save"));P=g.P;escena=g.escena||0;
+if(P.pociones==null)P.pociones=2;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(escena);
+log("▶ Partida recuperada: "+P.nombre)}
+function borrarPartida(){localStorage.removeItem("rol_fantasia_save");$("continuar").innerHTML=""}
+function pueblo(){if(E||!puedePueblo){$("tirada").innerHTML="🏘️ Ahora no: termina primero lo que estás haciendo.";return}
+$("historia").innerHTML=`🏘️ <b>Valdemora</b> · 🪙 ${P.oro} monedas · ❤️ ${P.pv}/${P.pvMax} · 🧪 ${P.pociones} pociones<br>La posadera te sonríe y el herrero afila una espada.`;
+$("opciones").innerHTML=`<button onclick="descansar()">🏠 Dormir en la posada (10 monedas, vida al máximo)</button>
+<button onclick="comprar(1)">🧪 Comprar poción (20 monedas)</button>
+<button onclick="comprar(2)">🛡️ Mejorar armadura +1 (100 monedas)${P.mejCA>=3?" · máximo":""}</button>
+<button onclick="comprar(3)">⚔️ Mejorar arma +2 daño (100 monedas)${P.bono>=4?" · máximo":""}</button>
+<button class="alt" onclick="ir(escena)">↩ Volver a la aventura</button>`}
+function descansar(){if(P.pv>=P.pvMax){$("tirada").innerHTML="🏠 Ya estás a tope de vida.";return}
+if(P.oro<10){$("tirada").innerHTML="🏠 No tienes 10 monedas para la posada.";return}
+P.oro-=10;P.pv=P.pvMax;ficha();pueblo();$("tirada").innerHTML="🏠 Duermes como un héroe. ❤️ Vida al máximo."}
+function comprar(q){const precio=q==1?20:100;
+if(q==2&&P.mejCA>=3||q==3&&P.bono>=4){$("tirada").innerHTML="Ya no se puede mejorar más.";return}
+if(P.oro<precio){$("tirada").innerHTML="🪙 No tienes monedas suficientes.";return}
+P.oro-=precio;let t="";if(q==1){P.pociones++;t="🧪 Poción comprada. Tienes "+P.pociones+"."}
+if(q==2){P.ca++;P.mejCA++;t="🛡️ Armadura mejorada: CA "+P.ca+"."}
+if(q==3){P.bono+=2;t="⚔️ Arma mejorada: +"+P.bono+" de daño."}
+ficha();pueblo();$("tirada").innerHTML=t}
+pintarContinuar();
 function dado(n,doble){const a=1+Math.floor(Math.random()*n),b=doble?1+Math.floor(Math.random()*n):0;
 $("tirada").textContent=doble?`🎲 2d${n} = ${a} + ${b} = ${a+b}`:`🎲 d${n} = ${a}`;log($("tirada").textContent)}
 </script></body></html>
