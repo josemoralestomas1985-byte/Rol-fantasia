@@ -51,4 +51,143 @@ button:active{background:#8a611f}.alt{background:#4a3820}
 <div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3>
 <div class="dados">
 <button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button>
-<button onclick="dado(8)">d8</button><button onclick="dado
+<button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
+<button onclick="dado(12)">d12</button><button onclick="dado(20)">d20</button>
+<button onclick="dado(100)">d100</button><button onclick="dado(20,true)">2d20</button>
+</div></div>
+<button class="alt" onclick="location.reload()">↩ Nuevo personaje</button>
+</div>
+
+<script>
+const PLANTILLAS=[
+{ico:"⚔️",clase:"Guerrero",desc:"Espada, escudo y mucha vida. El muro del grupo.",pv:28,ca:16,oro:50,
+ at:{FUE:16,DES:12,CON:15,INT:9,SAB:10,CAR:11},equipo:"Espada larga, escudo, cota de malla, poción"},
+{ico:"🔮",clase:"Mago",desc:"Hechizos poderosos, pero frágil. Sabiduría arcana.",pv:16,ca:11,oro:60,
+ at:{FUE:8,DES:12,CON:10,INT:17,SAB:13,CAR:10},equipo:"Bastón, libro de hechizos, túnica, poción de maná"},
+{ico:"🗡️",clase:"Pícaro",desc:"Sigilo, trampas y dagas. Golpea donde duele.",pv:20,ca:14,oro:70,
+ at:{FUE:11,DES:17,CON:12,INT:13,SAB:11,CAR:13},equipo:"2 dagas, ganzúas, capa oscura, veneno suave"},
+{ico:"✨",clase:"Clérigo",desc:"Cura y protege. La luz contra la oscuridad.",pv:24,ca:15,oro:45,
+ at:{FUE:13,DES:10,CON:14,INT:11,SAB:16,CAR:13},equipo:"Maza, escudo sagrado, símbolo, agua bendita"},
+{ico:"🏹",clase:"Arquero",desc:"Ojo de halcón. Muerte desde lejos.",pv:21,ca:14,oro:55,
+ at:{FUE:12,DES:16,CON:12,INT:11,SAB:14,CAR:10},equipo:"Arco largo, 30 flechas, daga, cuerda"},
+{ico:"🪓",clase:"Bárbaro",desc:"Furia pura. Arranca puertas de cuajo.",pv:34,ca:13,oro:30,
+ at:{FUE:18,DES:13,CON:16,INT:8,SAB:10,CAR:9},equipo:"Hacha grande, pieles, cuerno de guerra"}];
+let sel=0,P=null,escena=0,atributosTirados=null;
+const $=id=>document.getElementById(id);
+const mod=v=>Math.floor((v-10)/2);
+const fmt=v=>(mod(v)>=0?"+":"")+mod(v);
+function pintarPlantillas(){
+ $("plantillas").innerHTML=PLANTILLAS.map((p,i)=>
+ `<div class="card ${i===sel?'sel':''}" onclick="sel=${i};pintarPlantillas()">
+ <div class="ico">${p.ico}</div><h3>${p.clase}</h3><p>${p.desc}</p>
+ <div class="stat"><span>❤️ Vida</span><b>${p.pv}</b></div>
+ <div class="stat"><span>🛡️ Armadura</span><b>${p.ca}</b></div>
+ ${Object.entries(p.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
+ </div>`).join("");
+}
+pintarPlantillas();
+function tirarAtributos(){
+ const claves=["FUE","DES","CON","INT","SAB","CAR"];
+ atributosTirados={};let html="";
+ claves.forEach(k=>{
+  const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+  const total=d.reduce((a,b)=>a+b,0);atributosTirados[k]=total;
+  html+=`<div class="stat"><span>🎲 ${k}: ${d.join(" + ")}</span><b>${total} (${fmt(total)})</b></div>`;
+ });
+ const mejor=claves.reduce((a,b)=>atributosTirados[a]>=atributosTirados[b]?a:b);
+ const sug={FUE:"Guerrero o Bárbaro",DES:"Pícaro o Arquero",CON:"Guerrero o Bárbaro",INT:"Mago",SAB:"Clérigo",CAR:"Clérigo o Pícaro"}[mejor];
+ $("tiradas").innerHTML=html+`<div style="margin-top:8px">✨ Tu atributo más alto es <b>${mejor} ${atributosTirados[mejor]}</b>: te iría bien ser <b>${sug}</b>. Puedes cambiar de plantilla arriba o volver a tirar.</div>`;
+ const b=$("btnCrear");b.disabled=false;b.style.opacity=1;
+ if(navigator.vibrate)navigator.vibrate([40,60,40]);
+}
+function crear(){
+ if(!atributosTirados){tirarAtributos();return}
+ const p=PLANTILLAS[sel];
+ const pv=Math.max(6,p.pv+mod(atributosTirados.CON)*2);
+ P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p.clase,ico:p.ico,
+ pv:pv,pvMax:pv,ca:p.ca,oro:p.oro,at:atributosTirados,equipo:p.equipo,nivel:1,xp:0};
+ $("pantalla1").classList.add("oculto");$("pantalla2").classList.remove("oculto");
+ ficha();ir(0);
+}
+function ficha(){
+ $("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2>
+ <div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} monedas · 🛡️ CA ${P.ca}</div>
+ <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div>
+ <div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
+ <div>⭐ Experiencia ${P.xp}/100</div>
+ <div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
+ ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
+ <div style="margin-top:8px;font-size:14px">🎒 ${P.equipo}</div>`;
+}
+const ESCENAS=[
+{t:"🌙 Llegas de noche a la aldea de Valdemora. La posada está cerrada, pero se oyen gritos desde el pozo del centro de la plaza. Una anciana te agarra del brazo: «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",
+ op:[["Correr al pozo y bajar", "FUE",12,1,2],["Preguntar a la anciana qué vio","CAR",11,3,3],["Examinar las huellas del suelo","SAB",12,4,2]]},
+{t:"🕳️ Bajas por la cuerda del pozo y caes en una caverna húmeda. Dos trasgos con lanzas te cortan el paso gruñendo.",
+ op:[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte entre las rocas","DES",12,4,6]]},
+{t:"💧 Algo resbala bajo tus pies y caes a la caverna de un golpe. Te levantas dolorido… y dos trasgos te miran con las lanzas en alto.",
+ op:[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]},
+{t:"👵 «Era alto, con ojos amarillos… y olía a azufre. Se lo llevó hacia el pozo». Te da una poción y una antorcha. «Tráemelo, por favor».",
+ op:[["Bajar al pozo con la antorcha","DES",10,1,2]]},
+{t:"👣 Las huellas no son de trasgo: son grandes, con garras, y hay restos de azufre. Sigues el rastro hasta una grieta tras la fragua que baja a una caverna. Dentro se oye llorar a un niño.",
+ op:[["Entrar en silencio","DES",12,7,6],["Entrar gritando tu nombre","CAR",12,6,6]]},
+{t:"⚔️ ¡Los trasgos caen! Tras ellos hay una puerta de piedra con una runa brillante y se oye al niño al otro lado.",
+ op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
+{t:"🩸 El combate es duro y sales herido, pero logras pasar. Al fondo, una puerta de piedra con una runa brillante. El niño llora al otro lado.",
+ op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
+{t:"🔥 La puerta se abre: una sala con un altar de azufre. El niño está atado y una criatura de ojos amarillos se gira hacia ti: «¡Otro juguete para el amo!»",
+ op:[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño primero","DES",14,9,10],["Lanzarle agua bendita / hechizo","SAB",14,9,10]]},
+{t:"🧱 La puerta no cede y la runa quema. Buscas otra entrada: un túnel estrecho y maloliente baja rodeando la sala.",
+ op:[["Arrastrarte por el túnel","DES",13,7,7]]},
+{t:"🏆 ¡Victoria! La criatura se deshace en humo de azufre. Desatas al niño y subís a la plaza, donde la aldea entera os espera con antorchas. La anciana llora de alegría y te entrega 100 monedas. Eres el héroe de Valdemora… pero en el altar quedó un medallón con un ojo amarillo que late como un corazón.",
+ op:[["▶ Capítulo 2: el medallón del Ojo","SAB",10,11,11]]},
+{t:"💀 La criatura es demasiado fuerte y caes inconsciente. Despiertas en la posada, vendado: la anciana te rescató, pero el niño sigue ahí abajo. Cuando te recuperes, volverás a bajar.",
+ op:[["↩ Volver a intentarlo",null,0,0,0]]},
+{t:"👁️ CAPÍTULO 2. Al amanecer el medallón está caliente y el ojo amarillo te mira. La anciana palidece: «Es la marca del Amo. Su torre está en el bosque quemado, al norte. Si el ojo se abre del todo, vendrá a por la aldea».",
+ op:[["Examinar el medallón","INT",12,12,13],["Preguntar a la anciana por el Amo","CAR",11,14,14]]},
+{t:"🔮 Al tocar el medallón ves una torre negra entre árboles calcinados y una puerta con el mismo ojo. El rastro de azufre sale de Valdemora hacia el bosque. Te cuelgas el medallón: ahora él también te ve a ti.",
+ op:[["Entrar en el bosque quemado","DES",12,15,16]]},
+{t:"🔥 El medallón quema tu mano y deja una marca con forma de ojo. En el bosque, algo aúlla respondiendo a la llamada. Ya no puedes esconderte: hay que llegar a la torre antes de que caiga la noche.",
+ op:[["Correr hacia la torre","DES",13,15,16],["Avanzar entre las sombras","DES",12,15,16]]},
+{t:"👵 «El Amo colecciona miradas», susurra la anciana. «Quien lleva su medallón, lo guía… o lo caza». Te da un mapa viejo y una cuerda. «Rompe su espejo y la aldea será libre».",
+ op:[["Seguir el mapa a la torre","SAB",11,15,16]]},
+{t:"🌲 En un claro del bosque quemado, tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe. El Amo paga bien por tu cabeza… con los ojos puestos».",
+ op:[["¡Atacar!","FUE",14,17,18],["Negociar con ellos","CAR",13,17,18],["Escabullirte entre los troncos","DES",14,17,18]]},
+{t:"🐺 Una red cae sobre ti y los lobos del Amo te rodean entre la ceniza. Te liberas a golpes, herido, y corres hacia la torre que ya se alza entre los árboles muertos.",
+ op:[["Abrirte paso luchando","FUE",14,17,18]]},
+{t:"🗼 La torre negra no tiene ventanas. Su puerta de piedra la guarda una estatua con un solo ojo amarillo que se mueve siguiéndote. Al acercarte, la estatua levanta su maza de piedra.",
+ op:[["Empujar la puerta","FUE",15,19,20],["Estudiar la runa del ojo","INT",14,19,20],["Trepar por la pared","DES",14,19,20]]},
+{t:"⛓️ Despiertas encadenado en una celda de la torre. Por la rendija se oye al Amo afilando algo. Tus cosas están en un rincón… y las cadenas son viejas.",
+ op:[["Forzar las cadenas","FUE",14,19,20],["Soltarte con maña","DES",13,19,20]]},
+{t:"🪞 En lo alto de la torre hay un espejo enorme y dentro, un ojo amarillo gigantesco. Una voz dulce dice: «Dame tu mirada y te daré todo lo que desees». El medallón arde en tu pecho.",
+ op:[["Romper el espejo","FUE",15,21,22],["Resistir su voz","SAB",14,21,22],["Engañar al Amo","CAR",15,21,22]]},
+{t:"🧱 El guardián te golpea y caes a una cripta bajo la torre, entre huesos de otros héroes con la marca del ojo. Arriba, la puerta sigue abierta… si logras subir.",
+ op:[["Subir por las raíces","DES",13,19,19]]},
+{t:"🏆 ¡El espejo estalla! El ojo se cierra para siempre y la torre se desploma en ceniza. Vuelves a Valdemora con 150 monedas del tesoro del Amo y un mapa que señala una ciudad sumergida. La aldea celebra tu nombre… pero eso es el capítulo 3.",
+ op:[["🎉 Fin del capítulo 2",null,0,0,0]]},
+{t:"👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque, sin medallón y sin recuerdos de la torre. La anciana te encuentra: «Otra vez será, héroe».",
+ op:[["↩ Volver a empezar la aventura",null,0,0,0]]}];
+function ir(n){
+ escena=n;const e=ESCENAS[n];
+ $("historia").textContent=e.t;
+ $("opciones").innerHTML=e.op.map((o,i)=>{
+  if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
+  const m=mod(P.at[o[1]]),necesita=Math.max(2,o[2]-m),perfecta=Math.min(20,o[2]+6-m);
+  return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${P.at[o[1]]} (${m>=0?"+":""}${m}) · necesitas sacar <b>${necesita}</b> o más en el d20 · acción perfecta con <b>${perfecta}</b> o más</small></button>`;
+ }).join("");
+}
+function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
+
+const ENEMIGOS={1:{n:"Dos trasgos",ico:"👹",pv:18,ca:12,atk:3,danio:6,xp:30,ok:5,mal:6},
+2:{n:"Dos trasgos",ico:"👹",pv:18,ca:12,atk:3,danio:6,xp:30,ok:5,mal:6},
+7:{n:"Criatura de ojos amarillos",ico:"👁️",pv:26,ca:14,atk:5,danio:8,xp:50,ok:9,mal:10},
+15:{n:"Tres bandidos del Ojo",ico:"🥷",pv:24,ca:13,atk:4,danio:6,xp:45,ok:17,mal:18},
+16:{n:"Lobos del Amo",ico:"🐺",pv:20,ca:12,atk:4,danio:6,xp:40,ok:17,mal:18},
+17:{n:"Estatua guardiana",ico:"🗿",pv:30,ca:15,atk:5,danio:10,xp:60,ok:19,mal:20}};
+const ARMA={"Guerrero":8,"Mago":6,"Pícaro":6,"Clérigo":6,"Arquero":8,"Bárbaro":12};
+const ATQ={"Guerrero":"FUE","Mago":"INT","Pícaro":"DES","Clérigo":"SAB","Arquero":"DES","Bárbaro":"FUE"};
+let E=null,turno=0,defensa=0;
+const d20=()=>1+Math.floor(Math.random()*20);
+function iniciarCombate(){
+ const base=ENEMIGOS[escena];E={...base,pvMax:base.pv};turno=1;defensa=0;
+ const iniP=d20()+mod(P.at.DES),iniE=d20()+2;
+ 
