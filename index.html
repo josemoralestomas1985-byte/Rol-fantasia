@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Rol de Fantasía</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#17110c;color:#f0e2c8;font-family:Georgia,serif;padding:14px;max-width:560px;margin:auto}
+h1{text-align:center;color:#e8b64c;font-size:28px;margin:8px 0 2px}
+.sub{text-align:center;color:#b89b6a;font-style:italic;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#2a1e12;border:2px solid #6b4f26;border-radius:12px;padding:12px;cursor:pointer}
+.card:active{border-color:#e8b64c}.card.sel{border-color:#e8b64c;background:#3a2a16}
+.ico{font-size:38px;text-align:center}.card h3{text-align:center;color:#e8b64c;margin:4px 0}
+.card p{font-size:12px;color:#cbb489;text-align:center;min-height:42px}
+.stat{display:flex;justify-content:space-between;font-size:13px;padding:2px 4px;border-bottom:1px dotted #4a3820}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid #6b4f26;background:#241a0f;color:#f0e2c8;font-size:17px;font-family:Georgia,serif;margin:10px 0}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;color:#fff;font-size:17px;font-family:Georgia,serif;font-weight:bold;cursor:pointer;margin:6px 0}
+button:active{background:#8a611f}.alt{background:#4a3820}
+.panel{background:#241a0f;border:2px solid #6b4f26;border-radius:12px;padding:14px;margin:10px 0}
+.bar{height:16px;background:#3a2a16;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.fill{height:100%;background:#c0392b;transition:width .4s}.fill.xp{background:#e8b64c}
+#historia{font-size:17px;line-height:1.55;min-height:110px}
+#log{font-size:13px;color:#b89b6a;max-height:130px;overflow:auto;margin-top:8px;line-height:1.5}
+.dados{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dados button{padding:10px 0;font-size:15px;background:#4a3820}
+#tirada{text-align:center;font-size:22px;color:#e8b64c;min-height:30px;margin:6px 0}
+.oculto{display:none}
+</style></head><body>
+<h1>⚔️ Rol de Fantasía ⚔️</h1>
+<div class="sub">Fichas, dados y un máster que cuenta la historia</div>
+
+<div id="pantalla1">
+<h3 style="color:#e8b64c;margin-bottom:8px">1. Elige la plantilla de tu personaje</h3>
+<div class="grid" id="plantillas"></div>
+<h3 style="color:#e8b64c;margin-top:14px">2. Ponle un nombre</h3>
+<input id="nombre" placeholder="Nombre del personaje" maxlength="24">
+<h3 style="color:#e8b64c;margin-top:14px">3. Tira los dados para tus atributos (3d6, a la antigua)</h3>
+<div class="panel" id="tiradas">Aún no has tirado. Cada atributo sale de sumar 3 dados de 6, en orden: FUE, DES, CON, INT, SAB, CAR. Lo que salga, sale… como antes.</div>
+<button class="alt" onclick="tirarAtributos()">🎲 Tirar 3d6 por atributo</button>
+<button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button>
+</div>
+
+<div id="pantalla2" class="oculto">
+<div class="panel" id="ficha"></div>
+<div class="panel"><div id="historia"></div><div id="opciones"></div>
+<div id="tirada"></div><div id="log"></div></div>
+<div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3>
+<div class="dados">
+<button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button>
+<button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
+<button onclick="dado(12)">d12</button><button onclick="dado(20)">d20</button>
+<button onclick="dado(100)">d100</button><button onclick="dado(20,true)">2d20</button>
+</div></div>
+<button class="alt" onclick="location.reload()">↩ Nuevo personaje</button>
+</div>
+
+<script>
+const PLANTILLAS=[
+{ico:"⚔️",clase:"Guerrero",desc:"Espada, escudo y mucha vida. El muro del grupo.",pv:28,ca:16,oro:50,
+ at:{FUE:16,DES:12,CON:15,INT:9,SAB:10,CAR:11},equipo:"Espada larga, escudo, cota de malla, poción"},
+{ico:"🔮",clase:"Mago",desc:"Hechizos poderosos, pero frágil. Sabiduría arcana.",pv:16,ca:11,oro:60,
+ at:{FUE:8,DES:12,CON:10,INT:17,SAB:13,CAR:10},equipo:"Bastón, libro de hechizos, túnica, poción de maná"},
+{ico:"🗡️",clase:"Pícaro",desc:"Sigilo, trampas y dagas. Golpea donde duele.",pv:20,ca:14,oro:70,
+ at:{FUE:11,DES:17,CON:12,INT:13,SAB:11,CAR:13},equipo:"2 dagas, ganzúas, capa oscura, veneno suave"},
+{ico:"✨",clase:"Clérigo",desc:"Cura y protege. La luz contra la oscuridad.",pv:24,ca:15,oro:45,
+ at:{FUE:13,DES:10,CON:14,INT:11,SAB:16,CAR:13},equipo:"Maza, escudo sagrado, símbolo, agua bendita"},
+{ico:"🏹",clase:"Arquero",desc:"Ojo de halcón. Muerte desde lejos.",pv:21,ca:14,oro:55,
+ at:{FUE:12,DES:16,CON:12,INT:11,SAB:14,CAR:10},equipo:"Arco largo, 30 flechas, daga, cuerda"},
+{ico:"🪓",clase:"Bárbaro",desc:"Furia pura. Arranca puertas de cuajo.",pv:34,ca:13,oro:30,
+ at:{FUE:18,DES:13,CON:16,INT:8,SAB:10,CAR:9},equipo:"Hacha grande, pieles, cuerno de guerra"}];
+let sel=0,P=null,escena=0,atributosTirados=null;
+const $=id=>document.getElementById(id);
+const mod=v=>Math.floor((v-10)/2);
+const fmt=v=>(mod(v)>=0?"+":"")+mod(v);
+function pintarPlantillas(){
+ $("plantillas").innerHTML=PLANTILLAS.map((p,i)=>
+ `<div class="card ${i===sel?'sel':''}" onclick="sel=${i};pintarPlantillas()">
+ <div class="ico">${p.ico}</div><h3>${p.clase}</h3><p>${p.desc}</p>
+ <div class="stat"><span>❤️ Vida</span><b>${p.pv}</b></div>
+ <div class="stat"><span>🛡️ Armadura</span><b>${p.ca}</b></div>
+ ${Object.entries(p.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
+ </div>`).join("");
+}
+pintarPlantillas();
+function tirarAtributos(){
+ const claves=["FUE","DES","CON","INT","SAB","CAR"];
+ atributosTirados={};let html="";
+ claves.forEach(k=>{
+  const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+  const total=d.reduce((a,b)=>a+b,0);atributosTirados[k]=total;
+  html+=`<div class="stat"><span>🎲 ${k}: ${d.join(" + ")}</span><b>${total} (${fmt(total)})</b></div>`;
+ });
+ const mejor=claves.reduce((a,b)=>atributosTirados[a]>=atributosTirados[b]?a:b);
+ const sug={FUE:"Guerrero o Bárbaro",DES:"Pícaro o Arquero",CON:"Guerrero o Bárbaro",INT:"Mago",SAB:"Clérigo",CAR:"Clérigo o Pícaro"}[mejor];
+ $("tiradas").innerHTML=html+`<div style="margin-top:8px">✨ Tu atributo más alto es <b>${mejor} ${atributosTirados[mejor]}</b>: te iría bien ser <b>${sug}</b>. Puedes cambiar de plantilla arriba o volver a tirar.</div>`;
+ const b=$("btnCrear");b.disabled=false;b.style.opacity=1;
+ if(navigator.vibrate)navigator.vibrate([40,60,40]);
+}
+function crear(){
+ if(!atributosTirados){tirarAtributos();return}
+ const p=PLANTILLAS[sel];
+ const pv=Math.max(6,p.pv+mod(atributosTirados.CON)*2);
+ P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p.clase,ico:p.ico,
+ pv:pv,pvMax:pv,ca:p.ca,oro:p.oro,at:atributosTirados,equipo:p.equipo,nivel:1,xp:0};
+ $("pantalla1").classList.add("oculto");$("pantalla2").classList.remove("oculto");
+ ficha();ir(0);
+}
+function ficha(){
+ $("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2>
+ <div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} monedas · 🛡️ CA ${P.ca}</div>
+ <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div>
+ <div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
+ <div>⭐ Experiencia ${P.xp}/100</div>
+ <div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
+ ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
+ <div style="margin-top:8px;font-size:14px">🎒 ${P.equipo}</div>`;
+}
+const ESCENAS=[
+{t:"🌙 Llegas de noche a la aldea de Valdemora. La posada está cerrada, pero se oyen gritos desde el pozo del centro de la plaza. Una anciana te agarra del brazo: «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",
+ op:[["Correr al pozo y bajar", "FUE",12,1,2],["Preguntar a la anciana qué vio","CAR",11,3,3],["Examinar las huellas del suelo","SAB",12,4,2]]},
+{t:"🕳️ Bajas por la cuerda del pozo y caes en una caverna húmeda. Dos trasgos con lanzas te cortan el paso gruñendo.",
+ op:[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte entre las rocas","DES",12,4,6]]},
+{t:"💧 Algo resbala bajo tus pies y caes a la caverna de un golpe. Te levantas dolorido… y dos trasgos te miran con las lanzas en alto.",
+ op:[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]},
+{t:"👵 «Era alto, con ojos amarillos… y olía a azufre. Se lo llevó hacia el pozo». Te da una poción y una antorcha. «Tráemelo, por favor».",
+ op:[["Bajar al pozo con la antorcha","DES",10,1,2]]},
+{t:"👣 Las huellas no son de trasgo: son grandes, con garras, y hay restos de azufre. Sigues el rastro hasta una grieta tras la fragua que baja a una caverna. Dentro se oye llorar a un niño.",
+ op:[["Entrar en silencio","DES",12,7,6],["Entrar gritando tu nombre","CAR",12,6,6]]},
+{t:"⚔️ ¡Los trasgos caen! Tras ellos hay una puerta de piedra con una runa brillante y se oye al niño al otro lado.",
+ op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
+{t:"🩸 El combate es duro y sales herido, pero logras pasar. Al fondo, una puerta de piedra con una runa brillante. El niño llora al otro lado.",
+ op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
+{t:"🔥 La puerta se abre: una sala con un altar de azufre. El niño está atado y una criatura de ojos amarillos se gira hacia ti: «¡Otro juguete para el amo!»",
+ op:[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño primero","DES",14,9,10],["Lanzarle agua bendita / hechizo","SAB",14,9,10]]},
+{t:"🧱 La puerta no cede y la runa quema. Buscas otra entrada: un túnel estrecho y maloliente baja rodeando la sala.",
+ op:[["Arrastrarte por el túnel","DES",13,7,7]]},
+{t:"🏆 ¡Victoria! La criatura se deshace en humo de azufre. Desatas al niño y subís a la plaza, donde la aldea entera os espera con antorchas. La anciana llora de alegría y te entrega 100 monedas. Eres el héroe de Valdemora… pero en el altar quedó un medallón con un ojo amarillo. La historia continuará.",
+ op:[["🎉 Fin del capítulo 1",null,0,0,0]]},
+{t:"💀 La criatura es demasiado fuerte y caes inconsciente. Despiertas en la posada, vendado: la anciana te rescató, pero el niño sigue ahí abajo. Cuando te recuperes, volverás a bajar.",
+ op:[["↩ Volver a intentarlo",null,0,0,0]]}];
+function ir(n){
+ escena=n;const e=ESCENAS[n];
+ $("historia").textContent=e.t;
+ $("opciones").innerHTML=e.op.map((o,i)=>
+ `<button onclick="elegir(${i})">${o[0]}${o[1]?" · "+o[1]+" CD "+o[2]:""}</button>`).join("");
+}
+function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
+function elegir(i){
+ const [txt,at,cd,ok,mal]=ESCENAS[escena].op[i];
+ if(!at){P.pv=P.pvMax;ficha();ir(0);log("— Nueva partida —");return}
+ const d=1+Math.floor(Math.random()*20),m=mod(P.at[at]),total=d+m;
+ const crit=d===20,pifia=d===1,exito=crit||(!pifia&&total>=cd);
+ $("tirada").textContent=`🎲 d20 = ${d} ${m>=0?"+":""}${m} (${at}) = ${total} contra CD ${cd}`+
+ (crit?" ¡CRÍTICO! 🌟":pifia?" ¡PIFIA! 💥":exito?" ✅ Éxito":" ❌ Fallo");
+ log($("tirada").textContent+" — "+txt);
+ if(exito){P.xp+=20;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;log("⭐ ¡Subes al nivel "+P.nivel+"!")}}
+ else{P.pv=Math.max(1,P.pv-(2+Math.floor(Math.random()*5)))}
+ if(escena===3&&exito)P.equipo+=", poción, antorcha";
+ if(ok===9&&exito)P.oro+=100;
+ ficha();ir(exito?ok:mal);
+}
+function dado(n,doble){
+ const a=1+Math.floor(Math.random()*n);
+ const b=doble?1+Math.floor(Math.random()*n):0;
+ $("tirada").textContent=doble?`🎲 2d${n} = ${a} + ${b} = ${a+b}`:`🎲 d${n} = ${a}`;
+ log($("tirada").textContent);if(navigator.vibrate)navigator.vibrate(40);
+}
+</script></body></html>
