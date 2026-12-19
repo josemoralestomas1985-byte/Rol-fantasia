@@ -25,8 +25,6 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 <div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
 <div class="panel"><h3 style="color:#e8b64c">🏘️ Valdemora</h3><div class="dados" style="grid-template-columns:1fr 1fr">
 <button onclick="pueblo()">🏠 Posada y tienda</button><button onclick="guardar(1)">💾 Guardar partida</button>
-<button onclick="habilidad('Buscar')">🔎 Buscar %</button><button onclick="habilidad('Escuchar')">👂 Escuchar %</button>
-<button onclick="habilidad('Sigilo')">🤫 Sigilo %</button><button onclick="habilidad('Libros')">📚 Libros %</button>
 </div></div>
 <div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3><div class="dados">
 <button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button><button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
@@ -39,7 +37,7 @@ const PL=[["⚔️","Guerrero","Espada y escudo.",28,16,50,"Espada, escudo, poci
 ["✨","Clérigo","Cura y protege.",24,15,45,"Maza, agua bendita"],
 ["🏹","Arquero","Muerte desde lejos.",21,14,55,"Arco largo, 30 flechas, daga"],
 ["🪓","Bárbaro","Furia pura.",34,13,30,"Hacha grande, pieles"]];
-let sel=0,P=null,escena=0,AT=null,E=null,turno=0,defensa=0,puedePueblo=0;
+let sel=0,P=null,escena=0,AT=null,E=null,turno=0,defensa=0,puedePueblo=0,destinoPendiente=null;
 const $=i=>document.getElementById(i),mod=v=>Math.floor((v-10)/2),fmt=v=>(mod(v)>=0?"+":"")+mod(v),d20=()=>1+Math.floor(Math.random()*20);
 function pintar(){$("plantillas").innerHTML=PL.map((p,i)=>`<div class="card ${i==sel?'sel':''}" onclick="sel=${i};pintar()"><div class="ico">${p[0]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="stat"><span>❤️ Vida</span><b>${p[3]}</b></div><div class="stat"><span>🛡️ Armadura</span><b>${p[4]}</b></div></div>`).join("")}
 pintar();
@@ -59,12 +57,12 @@ ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} 
 <div style="font-size:14px;margin-top:6px">🔎 ${Object.entries(P.hab||{}).map(([k,v])=>k+" "+v+"%").join(" · ")}</div>
 ${P.pistas&&P.pistas.length?`<div style="font-size:14px;margin-top:6px">📓 Pistas: ${P.pistas.join(" · ")}</div>`:""}`;guardar()}
 const ESC=[
-["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2]]],
+["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2],["🔎 Buscar pistas (Buscar %)","SAB",0,0,0]]],
 ["🕳️ Bajas por la cuerda a una caverna húmeda. Dos trasgos con lanzas te cortan el paso.",[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte","DES",12,4,6]]],
 ["💧 Caes a la caverna de un golpe. Dos trasgos te miran con las lanzas en alto.",[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]],
 ["👵 «Era alto, ojos amarillos, olía a azufre». Te da una poción y una antorcha. «Tráemelo, por favor».",[["Bajar al pozo","DES",10,1,2]]],
 ["👣 Huellas grandes con garras y azufre. Sigues el rastro a una caverna donde llora un niño.",[["Entrar en silencio","DES",12,7,6],["Entrar gritando","CAR",12,6,6]]],
-["⚔️ Tras los trasgos hay una puerta de piedra con una runa brillante. El niño llora al otro lado.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]],
+["⚔️ Tras los trasgos hay una puerta de piedra con una runa brillante. El niño llora al otro lado.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8],["📚 Consultar libros (Libros %)","INT",0,5,5]]],
 ["🩸 Sales herido pero pasas. Al fondo, la puerta de piedra con la runa. El niño llora.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]],
 ["🔥 Sala con altar de azufre: el niño atado y una criatura de ojos amarillos. «¡Otro juguete para el amo!»",[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño","DES",14,9,10],["Hechizo / agua bendita","SAB",14,9,10]]],
 ["🧱 La puerta no cede. Un túnel estrecho rodea la sala.",[["Arrastrarte por el túnel","DES",13,7,7]]],
@@ -74,7 +72,7 @@ const ESC=[
 ["🔮 Ves una torre negra y una puerta con el mismo ojo. Te cuelgas el medallón: ahora él también te ve.",[["Entrar en el bosque","DES",12,15,16]]],
 ["🔥 El medallón quema tu mano y deja una marca de ojo. Algo aúlla en el bosque.",[["Correr a la torre","DES",13,15,16],["Avanzar en sombras","DES",12,15,16]]],
 ["👵 «El Amo colecciona miradas. Quien lleva su medallón, lo guía… o lo caza». Te da un mapa y una cuerda.",[["Seguir el mapa","SAB",11,15,16]]],
-["🌲 Tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe».",[["¡Atacar!","FUE",14,17,18],["Negociar","CAR",13,17,18],["Escabullirte","DES",14,17,18]]],
+["🌲 Tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe».",[["¡Atacar!","FUE",14,17,18],["Negociar","CAR",13,17,18],["Escabullirte","DES",14,17,18],["🤫 Pasar en sigilo (Sigilo %)","DES",0,17,18]]],
 ["🐺 Una red cae y los lobos del Amo te rodean entre la ceniza.",[["Abrirte paso luchando","FUE",14,17,18]]],
 ["🗼 La torre negra no tiene ventanas. Una estatua con un ojo amarillo levanta su maza de piedra.",[["Empujar la puerta","FUE",15,19,20],["Estudiar la runa","INT",14,19,20],["Trepar la pared","DES",14,19,20]]],
 ["⛓️ Despiertas encadenado en una celda. Tus cosas están en un rincón y las cadenas son viejas.",[["Forzar las cadenas","FUE",14,19,20],["Soltarte con maña","DES",13,19,20]]],
@@ -151,10 +149,18 @@ $("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));defensa=0;turno++;ficha();
 if(P.pv<=0){P.pv=1;$("historia").innerHTML="💀 Caes inconsciente…";
 $("opciones").innerHTML=`<button onclick="ir(${E.mal})">▶ Continuar</button>`;return}
 menu()})}
-function victoria(){P.xp+=E.xp;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax}
+function victoria(){P.xp+=E.xp;let sube=0;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;sube=1}
 $("historia").innerHTML=`🏆 <b>¡Victoria!</b> ${E.n} cae. ⭐ +${E.xp} experiencia.`;log(`🏆 Victoria contra ${E.n}`);ficha();
-const destino=E.ok;E=null;$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`}
+const destino=E.ok;E=null;if(sube)menuAtributo(destino);else $("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`}
 function elegir(i){puedePueblo=0;const o=ESC[escena][1][i];
+if(o[0].includes("%")){const nombre=o[0].match(/\((\w+) %\)/)[1],v=P.hab[nombre],d=1+Math.floor(Math.random()*100);
+$("dadoVisual").textContent="🎲 "+d;
+if(d<=v){const mejora=1+Math.floor(Math.random()*5);P.hab[nombre]=Math.min(95,v+mejora);
+$("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d} de ${v}% ✅ Éxito, mejora +${mejora}% (ahora ${P.hab[nombre]}%).`;
+const destino=o[3]||escena;$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`}
+else{$("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d}, necesitabas ${v} o menos ❌ Fallo. Elige otra acción.`;
+puedePueblo=1;setTimeout(()=>ir(escena),1600)}
+log($("tirada").textContent);ficha();return}
 if(EN[escena]&&(o[0].includes("Atacar")||o[0].includes("luchando")||escena==17))return combate();
 if(!o[1]){P.pv=P.pvMax;ficha();ir(0);return}
 const m=mod(P.at[o[1]]),nec=Math.max(2,o[2]-m),perf=Math.min(20,o[2]+6-m);$("opciones").innerHTML="";
@@ -167,9 +173,17 @@ else if(d>=nec-3){g="⚠️ ÉXITO PARCIAL";txt="Avanzas, pero sales tocado.";de
 else{g="❌ FALLO";txt="No lo consigues.";destino=o[4];xp=0;dan=2+Math.floor(Math.random()*5)}
 $("tirada").innerHTML=`<b style="font-size:24px">${g}</b><br>🎲 Sacaste <b>${d}</b> ${m>=0?"+":""}${m} = <b>${d+m}</b> · necesitabas <b>${nec}</b> · perfecta con <b>${perf}</b><br>${txt}`+(xp?`<br>⭐ +${xp} experiencia`:"")+(dan?`<br>🩸 Pierdes ${dan} de vida`:"");
 log(`${g} d20=${d}, necesitabas ${nec} — ${o[0]}`);P.xp+=xp;P.pv=Math.max(1,P.pv-dan);
-if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;log("⭐ ¡Nivel "+P.nivel+"!")}
+let sube=0;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;sube=1;log("⭐ ¡Nivel "+P.nivel+"!")}
 if(destino==9)P.oro+=100;if(destino==11)P.pv=Math.min(P.pvMax,P.pv+8);if(destino==21)P.oro+=150;
-ficha();$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`})}
+ficha();if(sube)menuAtributo(destino);else $("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`})}
+function menuAtributo(destino){destinoPendiente=destino;
+$("historia").innerHTML=`⭐ <b>¡Nivel ${P.nivel}!</b> Vida máxima +6 y curado del todo.<br>Elige <b>un atributo</b> para subirlo +1, como en la mesa de verdad:`;
+$("opciones").innerHTML=["FUE","DES","CON","INT","SAB","CAR"].map(k=>
+`<button onclick="subirAtributo('${k}')">⬆️ ${k} ${P.at[k]} → ${P.at[k]+1} (${fmt(P.at[k]+1)})</button>`).join("")}
+function subirAtributo(k){P.at[k]++;if(k=="CON"){P.pvMax+=2;P.pv+=2}if(k=="SAB"){P.cordMax+=4;P.cordura+=4}
+log("⬆️ "+k+" sube a "+P.at[k]);ficha();
+$("tirada").innerHTML=`⬆️ <b>${k}</b> ahora es <b>${P.at[k]} (${fmt(P.at[k])})</b>.`;
+$("opciones").innerHTML=`<button onclick="ir(${destinoPendiente})">▶ Continuar la historia</button>`}
 function guardar(avisa){if(!P)return;try{localStorage.setItem("rol_fantasia_save",JSON.stringify({P,escena}))}catch(e){}
 if(avisa)$("tirada").innerHTML="💾 Partida guardada: "+P.nombre+", nivel "+P.nivel+"."}
 function pintarContinuar(){let g=null;try{g=JSON.parse(localStorage.getItem("rol_fantasia_save"))}catch(e){}
