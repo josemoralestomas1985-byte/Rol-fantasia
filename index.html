@@ -23,6 +23,10 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 <button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button></div>
 <div id="p2" class="oculto"><div class="panel" id="ficha"></div>
 <div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
+<div class="panel"><h3 style="color:#e8b64c">🖼️ Retrato y misiones</h3><div class="dados" style="grid-template-columns:1fr 1fr">
+<button onclick="$('fotoInput').click()">📷 Foto del personaje</button><button onclick="galeria()">🎨 Galería de retratos</button>
+<button onclick="misiones()">📅 Misiones diarias/semanales</button><button onclick="comprarGemas()">💎 Conseguir gemas</button>
+</div><input type="file" id="fotoInput" accept="image/*" class="oculto" onchange="ponerFoto(this)"></div>
 <div class="panel"><h3 style="color:#e8b64c">🏘️ Valdemora</h3><div class="dados" style="grid-template-columns:1fr 1fr">
 <button onclick="pueblo()">🏠 Posada y tienda</button><button onclick="guardar(1)">💾 Guardar partida</button>
 </div></div>
@@ -46,9 +50,10 @@ const mejor=Object.keys(AT).reduce((a,b)=>AT[a]>=AT[b]?a:b),sug={FUE:"Guerrero o
 $("tiradas").innerHTML=h+`<div style="margin-top:8px">✨ Tu mejor atributo es <b>${mejor} ${AT[mejor]}</b>: te iría bien ser <b>${sug}</b>.</div>`;
 $("btnCrear").disabled=false;$("btnCrear").style.opacity=1;if(navigator.vibrate)navigator.vibrate([40,60,40])}
 function crear(){if(!AT)return tirarAtributos();const p=PL[sel],pv=Math.max(6,p[3]+mod(AT.CON)*2);
-P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0,cordura:0,cordMax:0,hab:{Buscar:30,Escuchar:30,Sigilo:30,Libros:25},pistas:[]};
+P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0,gemas:0,foto:"",retratos:[],misionDia:"",misionSem:"",cordura:0,cordMax:0,hab:{Buscar:30,Escuchar:30,Sigilo:30,Libros:25},pistas:[]};
 P.cordMax=P.at.SAB*4;P.cordura=P.cordMax;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
-function ficha(){$("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 🛡️ CA ${P.ca}</div>
+function ficha(){$("ficha").innerHTML=`${P.foto?`<img src="${P.foto}" style="width:110px;height:110px;object-fit:cover;border-radius:14px;border:3px solid #e8b64c;display:block;margin:0 auto 8px">`:""}
+<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 💎 ${P.gemas||0} · 🛡️ CA ${P.ca}</div>
 <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div><div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
 <div>⭐ Experiencia ${P.xp}/100</div><div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
 <div>🧠 Cordura ${P.cordura||0}/${P.cordMax||0}</div><div class="bar"><div class="fill" style="background:#7d5ba6;width:${P.cordMax?100*P.cordura/P.cordMax:0}%"></div></div>
@@ -184,6 +189,36 @@ function subirAtributo(k){P.at[k]++;if(k=="CON"){P.pvMax+=2;P.pv+=2}if(k=="SAB")
 log("⬆️ "+k+" sube a "+P.at[k]);ficha();
 $("tirada").innerHTML=`⬆️ <b>${k}</b> ahora es <b>${P.at[k]} (${fmt(P.at[k])})</b>.`;
 $("opciones").innerHTML=`<button onclick="ir(${destinoPendiente})">▶ Continuar la historia</button>`}
+function ponerFoto(inp){const f=inp.files[0];if(!f||!P)return;const img=new Image();
+img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=220;
+const x=c.getContext("2d"),m=Math.min(img.width,img.height);
+x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,220,220);
+P.foto=c.toDataURL("image/jpeg",.8);ficha();$("tirada").innerHTML="📷 ¡Retrato puesto en tu ficha! Queda guardado con la partida."};
+img.src=URL.createObjectURL(f)}
+const RETRATOS=[["🐉","Dragón anciano",10],["🧙","Archimago",15],["👑","Rey guerrero",20],["🌙","Sacerdotisa lunar",15],["💀","Caballero oscuro",25],["🦄","Unicornio",30]];
+function galeria(){if(!P)return;$("historia").innerHTML=`🎨 <b>Galería de retratos</b> · 💎 ${P.gemas||0} gemas<br>Desbloquea retratos especiales con gemas de las misiones:`;
+$("opciones").innerHTML=RETRATOS.map((r,i)=>P.retratos&&P.retratos.includes(i)
+?`<button onclick="usarRetrato(${i})">${r[0]} ${r[1]} · usar</button>`
+:`<button onclick="comprarRetrato(${i})">🔒 ${r[0]} ${r[1]} · 💎 ${r[2]}</button>`).join("")+
+`<button class="alt" onclick="ir(escena)">↩ Volver</button>`}
+function comprarRetrato(i){const r=RETRATOS[i];
+if((P.gemas||0)<r[2]){$("tirada").innerHTML="💎 No tienes gemas suficientes. Haz las misiones diarias y semanales.";return}
+P.gemas-=r[2];if(!P.retratos)P.retratos=[];P.retratos.push(i);ficha();galeria();
+$("tirada").innerHTML=`🎨 ¡Retrato desbloqueado: ${r[0]} ${r[1]}!`}
+function usarRetrato(i){P.ico=RETRATOS[i][0];P.foto="";ficha();ir(escena);
+$("tirada").innerHTML=`🖼️ Ahora tu retrato es ${RETRATOS[i][0]} ${RETRATOS[i][1]}.`}
+function misiones(){if(!P)return;const hoy=new Date().toISOString().slice(0,10);
+const sem=hoy.slice(0,4)+"-S"+Math.ceil((new Date()-new Date(new Date().getFullYear(),0,1))/6048e5);
+$("historia").innerHTML=`📅 <b>Misiones</b> · 💎 ${P.gemas||0} gemas<br>🗓️ Diaria: entra a jugar hoy → <b>+5 💎</b> ${P.misionDia==hoy?"✅ cobrada":""}<br>📆 Semanal: juega esta semana → <b>+20 💎</b> ${P.misionSem==sem?"✅ cobrada":""}`;
+$("opciones").innerHTML=(P.misionDia==hoy?"":`<button onclick="cobrarMision('dia')">🗓️ Cobrar misión diaria (+5 💎)</button>`)+
+(P.misionSem==sem?"":`<button onclick="cobrarMision('sem')">📆 Cobrar misión semanal (+20 💎)</button>`)+
+`<button class="alt" onclick="ir(escena)">↩ Volver</button>`}
+function cobrarMision(t){const hoy=new Date().toISOString().slice(0,10);
+if(t=="dia"){P.misionDia=hoy;P.gemas=(P.gemas||0)+5}else{
+P.misionSem=hoy.slice(0,4)+"-S"+Math.ceil((new Date()-new Date(new Date().getFullYear(),0,1))/6048e5);P.gemas=(P.gemas||0)+20}
+ficha();misiones();$("tirada").innerHTML=`💎 ¡Gemas cobradas! Tienes ${P.gemas}.`}
+function comprarGemas(){$("historia").innerHTML=`💎 <b>Conseguir gemas</b><br>Ahora mismo las gemas se ganan gratis con las misiones diarias y semanales.<br>💳 El pago con tarjeta, PayPal, Google Pay o criptomonedas llegará cuando el juego esté en Google Play, con su sistema de compras dentro de la app: es la forma segura y la que exige la tienda.`;
+$("opciones").innerHTML=`<button onclick="misiones()">📅 Ir a las misiones</button><button class="alt" onclick="ir(escena)">↩ Volver</button>`}
 function guardar(avisa){if(!P)return;try{localStorage.setItem("rol_fantasia_save",JSON.stringify({P,escena}))}catch(e){}
 if(avisa)$("tirada").innerHTML="💾 Partida guardada: "+P.nombre+", nivel "+P.nivel+"."}
 function pintarContinuar(){let g=null;try{g=JSON.parse(localStorage.getItem("rol_fantasia_save"))}catch(e){}
