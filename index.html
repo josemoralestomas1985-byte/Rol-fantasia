@@ -1,193 +1,148 @@
-<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Rol de Fantasía</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#17110c;color:#f0e2c8;font-family:Georgia,serif;padding:14px;max-width:560px;margin:auto}
-h1{text-align:center;color:#e8b64c;font-size:28px;margin:8px 0 2px}
-.sub{text-align:center;color:#b89b6a;font-style:italic;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#2a1e12;border:2px solid #6b4f26;border-radius:12px;padding:12px;cursor:pointer}
-.card:active{border-color:#e8b64c}.card.sel{border-color:#e8b64c;background:#3a2a16}
-.ico{font-size:38px;text-align:center}.card h3{text-align:center;color:#e8b64c;margin:4px 0}
-.card p{font-size:12px;color:#cbb489;text-align:center;min-height:42px}
-.stat{display:flex;justify-content:space-between;font-size:13px;padding:2px 4px;border-bottom:1px dotted #4a3820}
-input{width:100%;padding:12px;border-radius:10px;border:2px solid #6b4f26;background:#241a0f;color:#f0e2c8;font-size:17px;font-family:Georgia,serif;margin:10px 0}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;color:#fff;font-size:17px;font-family:Georgia,serif;font-weight:bold;cursor:pointer;margin:6px 0}
-button:active{background:#8a611f}.alt{background:#4a3820}
-.panel{background:#241a0f;border:2px solid #6b4f26;border-radius:12px;padding:14px;margin:10px 0}
-.bar{height:16px;background:#3a2a16;border-radius:8px;overflow:hidden;margin:4px 0 8px}
-.fill{height:100%;background:#c0392b;transition:width .4s}.fill.xp{background:#e8b64c}
-#historia{font-size:17px;line-height:1.55;min-height:110px}
-#log{font-size:13px;color:#b89b6a;max-height:130px;overflow:auto;margin-top:8px;line-height:1.5}
-.dados{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.dados button{padding:10px 0;font-size:15px;background:#4a3820}
-#tirada{text-align:center;font-size:20px;color:#e8b64c;min-height:30px;margin:6px 0;line-height:1.5}
-#dadoVisual{font-size:64px;text-align:center;min-height:76px}
-.rodando{animation:rodar .12s infinite alternate}
-@keyframes rodar{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.15)}}
-.grado{font-size:24px;font-weight:bold}
-.oculto{display:none}
-</style></head><body>
-<h1>⚔️ Rol de Fantasía ⚔️</h1>
-<div class="sub">Fichas, dados y un máster que cuenta la historia</div>
-
-<div id="pantalla1">
-<h3 style="color:#e8b64c;margin-bottom:8px">1. Elige la plantilla de tu personaje</h3>
-<div class="grid" id="plantillas"></div>
-<h3 style="color:#e8b64c;margin-top:14px">2. Ponle un nombre</h3>
-<input id="nombre" placeholder="Nombre del personaje" maxlength="24">
-<h3 style="color:#e8b64c;margin-top:14px">3. Tira los dados para tus atributos (3d6, a la antigua)</h3>
-<div class="panel" id="tiradas">Aún no has tirado. Cada atributo sale de sumar 3 dados de 6, en orden: FUE, DES, CON, INT, SAB, CAR. Lo que salga, sale… como antes.</div>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Rol de Fantasía</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#17110c;color:#f0e2c8;font-family:Georgia,serif;padding:14px;max-width:560px;margin:auto}
+h1{text-align:center;color:#e8b64c}.sub{text-align:center;color:#b89b6a;font-style:italic;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:#2a1e12;border:2px solid #6b4f26;border-radius:12px;padding:12px;cursor:pointer}
+.card.sel{border-color:#e8b64c;background:#3a2a16}.ico{font-size:36px;text-align:center}.card h3{text-align:center;color:#e8b64c}
+.card p{font-size:12px;color:#cbb489;text-align:center;min-height:36px}.stat{display:flex;justify-content:space-between;font-size:13px;padding:2px;border-bottom:1px dotted #4a3820}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid #6b4f26;background:#241a0f;color:#f0e2c8;font-size:17px;margin:10px 0}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;color:#fff;font-size:16px;font-family:Georgia,serif;font-weight:bold;margin:6px 0}
+.alt{background:#4a3820}.panel{background:#241a0f;border:2px solid #6b4f26;border-radius:12px;padding:14px;margin:10px 0}
+.bar{height:14px;background:#3a2a16;border-radius:8px;overflow:hidden;margin:4px 0}.fill{height:100%;background:#c0392b}.fill.xp{background:#e8b64c}
+#historia{font-size:17px;line-height:1.5;min-height:100px}#log{font-size:13px;color:#b89b6a;max-height:110px;overflow:auto;margin-top:8px}
+.dados{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dados button{padding:10px 0;background:#4a3820}
+#tirada{text-align:center;font-size:19px;color:#e8b64c;margin:6px 0;line-height:1.5}#dadoVisual{font-size:60px;text-align:center;min-height:72px}
+.rodando{animation:r .12s infinite alternate}@keyframes r{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.15)}}
+.oculto{display:none}</style></head><body>
+<h1>⚔️ Rol de Fantasía ⚔️</h1><div class="sub">Fichas, dados y máster</div>
+<div id="p1"><h3 style="color:#e8b64c">1. Elige tu plantilla</h3><div class="grid" id="plantillas"></div>
+<h3 style="color:#e8b64c;margin-top:12px">2. Ponle un nombre</h3><input id="nombre" placeholder="Nombre del personaje" maxlength="24">
+<h3 style="color:#e8b64c">3. Tira 3d6 por atributo, a la antigua</h3>
+<div class="panel" id="tiradas">3 dados de 6 por atributo, en orden. Lo que salga, sale.</div>
 <button class="alt" onclick="tirarAtributos()">🎲 Tirar 3d6 por atributo</button>
-<button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button>
-</div>
-
-<div id="pantalla2" class="oculto">
-<div class="panel" id="ficha"></div>
-<div class="panel"><div id="historia"></div><div id="opciones"></div>
-<div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
-<div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3>
-<div class="dados">
-<button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button>
-<button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
-<button onclick="dado(12)">d12</button><button onclick="dado(20)">d20</button>
-<button onclick="dado(100)">d100</button><button onclick="dado(20,true)">2d20</button>
-</div></div>
-<button class="alt" onclick="location.reload()">↩ Nuevo personaje</button>
-</div>
-
+<button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button></div>
+<div id="p2" class="oculto"><div class="panel" id="ficha"></div>
+<div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
+<div class="panel"><h3 style="color:#e8b64c">🎲 Dados del máster</h3><div class="dados">
+<button onclick="dado(4)">d4</button><button onclick="dado(6)">d6</button><button onclick="dado(8)">d8</button><button onclick="dado(10)">d10</button>
+<button onclick="dado(12)">d12</button><button onclick="dado(20)">d20</button><button onclick="dado(100)">d100</button><button onclick="dado(20,1)">2d20</button>
+</div></div><button class="alt" onclick="location.reload()">↩ Nuevo personaje</button></div>
 <script>
-const PLANTILLAS=[
-{ico:"⚔️",clase:"Guerrero",desc:"Espada, escudo y mucha vida. El muro del grupo.",pv:28,ca:16,oro:50,
- at:{FUE:16,DES:12,CON:15,INT:9,SAB:10,CAR:11},equipo:"Espada larga, escudo, cota de malla, poción"},
-{ico:"🔮",clase:"Mago",desc:"Hechizos poderosos, pero frágil. Sabiduría arcana.",pv:16,ca:11,oro:60,
- at:{FUE:8,DES:12,CON:10,INT:17,SAB:13,CAR:10},equipo:"Bastón, libro de hechizos, túnica, poción de maná"},
-{ico:"🗡️",clase:"Pícaro",desc:"Sigilo, trampas y dagas. Golpea donde duele.",pv:20,ca:14,oro:70,
- at:{FUE:11,DES:17,CON:12,INT:13,SAB:11,CAR:13},equipo:"2 dagas, ganzúas, capa oscura, veneno suave"},
-{ico:"✨",clase:"Clérigo",desc:"Cura y protege. La luz contra la oscuridad.",pv:24,ca:15,oro:45,
- at:{FUE:13,DES:10,CON:14,INT:11,SAB:16,CAR:13},equipo:"Maza, escudo sagrado, símbolo, agua bendita"},
-{ico:"🏹",clase:"Arquero",desc:"Ojo de halcón. Muerte desde lejos.",pv:21,ca:14,oro:55,
- at:{FUE:12,DES:16,CON:12,INT:11,SAB:14,CAR:10},equipo:"Arco largo, 30 flechas, daga, cuerda"},
-{ico:"🪓",clase:"Bárbaro",desc:"Furia pura. Arranca puertas de cuajo.",pv:34,ca:13,oro:30,
- at:{FUE:18,DES:13,CON:16,INT:8,SAB:10,CAR:9},equipo:"Hacha grande, pieles, cuerno de guerra"}];
-let sel=0,P=null,escena=0,atributosTirados=null;
-const $=id=>document.getElementById(id);
-const mod=v=>Math.floor((v-10)/2);
-const fmt=v=>(mod(v)>=0?"+":"")+mod(v);
-function pintarPlantillas(){
- $("plantillas").innerHTML=PLANTILLAS.map((p,i)=>
- `<div class="card ${i===sel?'sel':''}" onclick="sel=${i};pintarPlantillas()">
- <div class="ico">${p.ico}</div><h3>${p.clase}</h3><p>${p.desc}</p>
- <div class="stat"><span>❤️ Vida</span><b>${p.pv}</b></div>
- <div class="stat"><span>🛡️ Armadura</span><b>${p.ca}</b></div>
- ${Object.entries(p.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
- </div>`).join("");
-}
-pintarPlantillas();
-function tirarAtributos(){
- const claves=["FUE","DES","CON","INT","SAB","CAR"];
- atributosTirados={};let html="";
- claves.forEach(k=>{
-  const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
-  const total=d.reduce((a,b)=>a+b,0);atributosTirados[k]=total;
-  html+=`<div class="stat"><span>🎲 ${k}: ${d.join(" + ")}</span><b>${total} (${fmt(total)})</b></div>`;
- });
- const mejor=claves.reduce((a,b)=>atributosTirados[a]>=atributosTirados[b]?a:b);
- const sug={FUE:"Guerrero o Bárbaro",DES:"Pícaro o Arquero",CON:"Guerrero o Bárbaro",INT:"Mago",SAB:"Clérigo",CAR:"Clérigo o Pícaro"}[mejor];
- $("tiradas").innerHTML=html+`<div style="margin-top:8px">✨ Tu atributo más alto es <b>${mejor} ${atributosTirados[mejor]}</b>: te iría bien ser <b>${sug}</b>. Puedes cambiar de plantilla arriba o volver a tirar.</div>`;
- const b=$("btnCrear");b.disabled=false;b.style.opacity=1;
- if(navigator.vibrate)navigator.vibrate([40,60,40]);
-}
-function crear(){
- if(!atributosTirados){tirarAtributos();return}
- const p=PLANTILLAS[sel];
- const pv=Math.max(6,p.pv+mod(atributosTirados.CON)*2);
- P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p.clase,ico:p.ico,
- pv:pv,pvMax:pv,ca:p.ca,oro:p.oro,at:atributosTirados,equipo:p.equipo,nivel:1,xp:0};
- $("pantalla1").classList.add("oculto");$("pantalla2").classList.remove("oculto");
- ficha();ir(0);
-}
-function ficha(){
- $("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2>
- <div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} monedas · 🛡️ CA ${P.ca}</div>
- <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div>
- <div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
- <div>⭐ Experiencia ${P.xp}/100</div>
- <div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
- ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
- <div style="margin-top:8px;font-size:14px">🎒 ${P.equipo}</div>`;
-}
-const ESCENAS=[
-{t:"🌙 Llegas de noche a la aldea de Valdemora. La posada está cerrada, pero se oyen gritos desde el pozo del centro de la plaza. Una anciana te agarra del brazo: «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",
- op:[["Correr al pozo y bajar", "FUE",12,1,2],["Preguntar a la anciana qué vio","CAR",11,3,3],["Examinar las huellas del suelo","SAB",12,4,2]]},
-{t:"🕳️ Bajas por la cuerda del pozo y caes en una caverna húmeda. Dos trasgos con lanzas te cortan el paso gruñendo.",
- op:[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte entre las rocas","DES",12,4,6]]},
-{t:"💧 Algo resbala bajo tus pies y caes a la caverna de un golpe. Te levantas dolorido… y dos trasgos te miran con las lanzas en alto.",
- op:[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]},
-{t:"👵 «Era alto, con ojos amarillos… y olía a azufre. Se lo llevó hacia el pozo». Te da una poción y una antorcha. «Tráemelo, por favor».",
- op:[["Bajar al pozo con la antorcha","DES",10,1,2]]},
-{t:"👣 Las huellas no son de trasgo: son grandes, con garras, y hay restos de azufre. Sigues el rastro hasta una grieta tras la fragua que baja a una caverna. Dentro se oye llorar a un niño.",
- op:[["Entrar en silencio","DES",12,7,6],["Entrar gritando tu nombre","CAR",12,6,6]]},
-{t:"⚔️ ¡Los trasgos caen! Tras ellos hay una puerta de piedra con una runa brillante y se oye al niño al otro lado.",
- op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
-{t:"🩸 El combate es duro y sales herido, pero logras pasar. Al fondo, una puerta de piedra con una runa brillante. El niño llora al otro lado.",
- op:[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]},
-{t:"🔥 La puerta se abre: una sala con un altar de azufre. El niño está atado y una criatura de ojos amarillos se gira hacia ti: «¡Otro juguete para el amo!»",
- op:[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño primero","DES",14,9,10],["Lanzarle agua bendita / hechizo","SAB",14,9,10]]},
-{t:"🧱 La puerta no cede y la runa quema. Buscas otra entrada: un túnel estrecho y maloliente baja rodeando la sala.",
- op:[["Arrastrarte por el túnel","DES",13,7,7]]},
-{t:"🏆 ¡Victoria! La criatura se deshace en humo de azufre. Desatas al niño y subís a la plaza, donde la aldea entera os espera con antorchas. La anciana llora de alegría y te entrega 100 monedas. Eres el héroe de Valdemora… pero en el altar quedó un medallón con un ojo amarillo que late como un corazón.",
- op:[["▶ Capítulo 2: el medallón del Ojo","SAB",10,11,11]]},
-{t:"💀 La criatura es demasiado fuerte y caes inconsciente. Despiertas en la posada, vendado: la anciana te rescató, pero el niño sigue ahí abajo. Cuando te recuperes, volverás a bajar.",
- op:[["↩ Volver a intentarlo",null,0,0,0]]},
-{t:"👁️ CAPÍTULO 2. Al amanecer el medallón está caliente y el ojo amarillo te mira. La anciana palidece: «Es la marca del Amo. Su torre está en el bosque quemado, al norte. Si el ojo se abre del todo, vendrá a por la aldea».",
- op:[["Examinar el medallón","INT",12,12,13],["Preguntar a la anciana por el Amo","CAR",11,14,14]]},
-{t:"🔮 Al tocar el medallón ves una torre negra entre árboles calcinados y una puerta con el mismo ojo. El rastro de azufre sale de Valdemora hacia el bosque. Te cuelgas el medallón: ahora él también te ve a ti.",
- op:[["Entrar en el bosque quemado","DES",12,15,16]]},
-{t:"🔥 El medallón quema tu mano y deja una marca con forma de ojo. En el bosque, algo aúlla respondiendo a la llamada. Ya no puedes esconderte: hay que llegar a la torre antes de que caiga la noche.",
- op:[["Correr hacia la torre","DES",13,15,16],["Avanzar entre las sombras","DES",12,15,16]]},
-{t:"👵 «El Amo colecciona miradas», susurra la anciana. «Quien lleva su medallón, lo guía… o lo caza». Te da un mapa viejo y una cuerda. «Rompe su espejo y la aldea será libre».",
- op:[["Seguir el mapa a la torre","SAB",11,15,16]]},
-{t:"🌲 En un claro del bosque quemado, tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe. El Amo paga bien por tu cabeza… con los ojos puestos».",
- op:[["¡Atacar!","FUE",14,17,18],["Negociar con ellos","CAR",13,17,18],["Escabullirte entre los troncos","DES",14,17,18]]},
-{t:"🐺 Una red cae sobre ti y los lobos del Amo te rodean entre la ceniza. Te liberas a golpes, herido, y corres hacia la torre que ya se alza entre los árboles muertos.",
- op:[["Abrirte paso luchando","FUE",14,17,18]]},
-{t:"🗼 La torre negra no tiene ventanas. Su puerta de piedra la guarda una estatua con un solo ojo amarillo que se mueve siguiéndote. Al acercarte, la estatua levanta su maza de piedra.",
- op:[["Empujar la puerta","FUE",15,19,20],["Estudiar la runa del ojo","INT",14,19,20],["Trepar por la pared","DES",14,19,20]]},
-{t:"⛓️ Despiertas encadenado en una celda de la torre. Por la rendija se oye al Amo afilando algo. Tus cosas están en un rincón… y las cadenas son viejas.",
- op:[["Forzar las cadenas","FUE",14,19,20],["Soltarte con maña","DES",13,19,20]]},
-{t:"🪞 En lo alto de la torre hay un espejo enorme y dentro, un ojo amarillo gigantesco. Una voz dulce dice: «Dame tu mirada y te daré todo lo que desees». El medallón arde en tu pecho.",
- op:[["Romper el espejo","FUE",15,21,22],["Resistir su voz","SAB",14,21,22],["Engañar al Amo","CAR",15,21,22]]},
-{t:"🧱 El guardián te golpea y caes a una cripta bajo la torre, entre huesos de otros héroes con la marca del ojo. Arriba, la puerta sigue abierta… si logras subir.",
- op:[["Subir por las raíces","DES",13,19,19]]},
-{t:"🏆 ¡El espejo estalla! El ojo se cierra para siempre y la torre se desploma en ceniza. Vuelves a Valdemora con 150 monedas del tesoro del Amo y un mapa que señala una ciudad sumergida. La aldea celebra tu nombre… pero eso es el capítulo 3.",
- op:[["🎉 Fin del capítulo 2",null,0,0,0]]},
-{t:"👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque, sin medallón y sin recuerdos de la torre. La anciana te encuentra: «Otra vez será, héroe».",
- op:[["↩ Volver a empezar la aventura",null,0,0,0]]}];
-function ir(n){
- escena=n;const e=ESCENAS[n];
- $("historia").textContent=e.t;
- $("opciones").innerHTML=e.op.map((o,i)=>{
-  if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
-  const m=mod(P.at[o[1]]),necesita=Math.max(2,o[2]-m),perfecta=Math.min(20,o[2]+6-m);
-  return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${P.at[o[1]]} (${m>=0?"+":""}${m}) · necesitas sacar <b>${necesita}</b> o más en el d20 · acción perfecta con <b>${perfecta}</b> o más</small></button>`;
- }).join("");
-}
+const PL=[["⚔️","Guerrero","Espada y escudo.",28,16,50,"Espada, escudo, poción"],
+["🔮","Mago","Hechizos, frágil.",16,11,60,"Bastón, libro de hechizos"],
+["🗡️","Pícaro","Sigilo, trampas y dagas.",20,14,70,"2 dagas, ganzúas, capa oscura"],
+["✨","Clérigo","Cura y protege.",24,15,45,"Maza, agua bendita"],
+["🏹","Arquero","Muerte desde lejos.",21,14,55,"Arco largo, 30 flechas, daga"],
+["🪓","Bárbaro","Furia pura.",34,13,30,"Hacha grande, pieles"]];
+let sel=0,P=null,escena=0,AT=null,E=null,turno=0,defensa=0;
+const $=i=>document.getElementById(i),mod=v=>Math.floor((v-10)/2),fmt=v=>(mod(v)>=0?"+":"")+mod(v),d20=()=>1+Math.floor(Math.random()*20);
+function pintar(){$("plantillas").innerHTML=PL.map((p,i)=>`<div class="card ${i==sel?'sel':''}" onclick="sel=${i};pintar()"><div class="ico">${p[0]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="stat"><span>❤️ Vida</span><b>${p[3]}</b></div><div class="stat"><span>🛡️ Armadura</span><b>${p[4]}</b></div></div>`).join("")}
+pintar();
+function tirarAtributos(){AT={};let h="";["FUE","DES","CON","INT","SAB","CAR"].forEach(k=>{const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6)),t=d[0]+d[1]+d[2];AT[k]=t;h+=`<div class="stat"><span>🎲 ${k}: ${d.join(" + ")}</span><b>${t} (${fmt(t)})</b></div>`});
+const mejor=Object.keys(AT).reduce((a,b)=>AT[a]>=AT[b]?a:b),sug={FUE:"Guerrero o Bárbaro",DES:"Pícaro o Arquero",CON:"Guerrero o Bárbaro",INT:"Mago",SAB:"Clérigo",CAR:"Clérigo o Pícaro"}[mejor];
+$("tiradas").innerHTML=h+`<div style="margin-top:8px">✨ Tu mejor atributo es <b>${mejor} ${AT[mejor]}</b>: te iría bien ser <b>${sug}</b>.</div>`;
+$("btnCrear").disabled=false;$("btnCrear").style.opacity=1;if(navigator.vibrate)navigator.vibrate([40,60,40])}
+function crear(){if(!AT)return tirarAtributos();const p=PL[sel],pv=Math.max(6,p[3]+mod(AT.CON)*2);
+P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0};
+$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
+function ficha(){$("ficha").innerHTML=`<h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 🛡️ CA ${P.ca}</div>
+<div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div><div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
+<div>⭐ Experiencia ${P.xp}/100</div><div class="bar"><div class="fill xp" style="width:${P.xp}%"></div></div>
+${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} (${fmt(v)})</b></div>`).join("")}
+<div style="margin-top:8px;font-size:14px">🎒 ${P.equipo}</div>`}
+const ESC=[
+["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2]]],
+["🕳️ Bajas por la cuerda a una caverna húmeda. Dos trasgos con lanzas te cortan el paso.",[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte","DES",12,4,6]]],
+["💧 Caes a la caverna de un golpe. Dos trasgos te miran con las lanzas en alto.",[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]],
+["👵 «Era alto, ojos amarillos, olía a azufre». Te da una poción y una antorcha. «Tráemelo, por favor».",[["Bajar al pozo","DES",10,1,2]]],
+["👣 Huellas grandes con garras y azufre. Sigues el rastro a una caverna donde llora un niño.",[["Entrar en silencio","DES",12,7,6],["Entrar gritando","CAR",12,6,6]]],
+["⚔️ Tras los trasgos hay una puerta de piedra con una runa brillante. El niño llora al otro lado.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]],
+["🩸 Sales herido pero pasas. Al fondo, la puerta de piedra con la runa. El niño llora.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]],
+["🔥 Sala con altar de azufre: el niño atado y una criatura de ojos amarillos. «¡Otro juguete para el amo!»",[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño","DES",14,9,10],["Hechizo / agua bendita","SAB",14,9,10]]],
+["🧱 La puerta no cede. Un túnel estrecho rodea la sala.",[["Arrastrarte por el túnel","DES",13,7,7]]],
+["🏆 ¡Victoria! La criatura se deshace en humo. La aldea te entrega 100 monedas. Pero en el altar quedó un medallón con un ojo amarillo que late como un corazón.",[["▶ Capítulo 2: el medallón del Ojo","SAB",10,11,11]]],
+["💀 Caes inconsciente y despiertas vendado en la posada. El niño sigue abajo.",[["↩ Volver a intentarlo",null,0,0,0]]],
+["👁️ CAPÍTULO 2. El medallón está caliente y el ojo te mira. «Es la marca del Amo. Su torre está en el bosque quemado. Rompe su espejo y la aldea será libre».",[["Examinar el medallón","INT",12,12,13],["Preguntar por el Amo","CAR",11,14,14]]],
+["🔮 Ves una torre negra y una puerta con el mismo ojo. Te cuelgas el medallón: ahora él también te ve.",[["Entrar en el bosque","DES",12,15,16]]],
+["🔥 El medallón quema tu mano y deja una marca de ojo. Algo aúlla en el bosque.",[["Correr a la torre","DES",13,15,16],["Avanzar en sombras","DES",12,15,16]]],
+["👵 «El Amo colecciona miradas. Quien lleva su medallón, lo guía… o lo caza». Te da un mapa y una cuerda.",[["Seguir el mapa","SAB",11,15,16]]],
+["🌲 Tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe».",[["¡Atacar!","FUE",14,17,18],["Negociar","CAR",13,17,18],["Escabullirte","DES",14,17,18]]],
+["🐺 Una red cae y los lobos del Amo te rodean entre la ceniza.",[["Abrirte paso luchando","FUE",14,17,18]]],
+["🗼 La torre negra no tiene ventanas. Una estatua con un ojo amarillo levanta su maza de piedra.",[["Empujar la puerta","FUE",15,19,20],["Estudiar la runa","INT",14,19,20],["Trepar la pared","DES",14,19,20]]],
+["⛓️ Despiertas encadenado en una celda. Tus cosas están en un rincón y las cadenas son viejas.",[["Forzar las cadenas","FUE",14,19,20],["Soltarte con maña","DES",13,19,20]]],
+["🪞 Un espejo enorme y dentro un ojo gigantesco. «Dame tu mirada y te daré todo lo que desees».",[["Romper el espejo","FUE",15,21,22],["Resistir su voz","SAB",14,21,22],["Engañar al Amo","CAR",15,21,22]]],
+["🧱 Caes a una cripta entre huesos de héroes con la marca del ojo. Arriba sigue la puerta.",[["Subir por las raíces","DES",13,19,19]]],
+["🏆 ¡El espejo estalla! La torre se desploma. Vuelves con 150 monedas y un mapa de una ciudad sumergida. Eso es el capítulo 3.",[["🎉 Fin del capítulo 2",null,0,0,0]]],
+["👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque sin recuerdos.",[["↩ Volver a empezar",null,0,0,0]]]];
+function ir(n){escena=n;$("historia").textContent=ESC[n][0];
+$("opciones").innerHTML=ESC[n][1].map((o,i)=>{if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
+const m=mod(P.at[o[1]]);return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,o[2]-m)}</b> o más · perfecta con <b>${Math.min(20,o[2]+6-m)}</b> o más</small></button>`}).join("")}
 function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
-
-const ENEMIGOS={1:{n:"Dos trasgos",ico:"👹",pv:18,ca:12,atk:3,danio:6,xp:30,ok:5,mal:6},
-2:{n:"Dos trasgos",ico:"👹",pv:18,ca:12,atk:3,danio:6,xp:30,ok:5,mal:6},
-7:{n:"Criatura de ojos amarillos",ico:"👁️",pv:26,ca:14,atk:5,danio:8,xp:50,ok:9,mal:10},
-15:{n:"Tres bandidos del Ojo",ico:"🥷",pv:24,ca:13,atk:4,danio:6,xp:45,ok:17,mal:18},
-16:{n:"Lobos del Amo",ico:"🐺",pv:20,ca:12,atk:4,danio:6,xp:40,ok:17,mal:18},
-17:{n:"Estatua guardiana",ico:"🗿",pv:30,ca:15,atk:5,danio:10,xp:60,ok:19,mal:20}};
-const ARMA={"Guerrero":8,"Mago":6,"Pícaro":6,"Clérigo":6,"Arquero":8,"Bárbaro":12};
-const ATQ={"Guerrero":"FUE","Mago":"INT","Pícaro":"DES","Clérigo":"SAB","Arquero":"DES","Bárbaro":"FUE"};
-let E=null,turno=0,defensa=0;
-const d20=()=>1+Math.floor(Math.random()*20);
-function iniciarCombate(){
- const base=ENEMIGOS[escena];E={...base,pvMax:base.pv};turno=1;defensa=0;
- const iniP=d20()+mod(P.at.DES),iniE=d20()+2;
- 
+const EN={1:["Dos trasgos","👹",18,12,3,6,30,5,6],2:["Dos trasgos","👹",18,12,3,6,30,5,6],
+7:["Criatura de ojos amarillos","👁️",26,14,5,8,50,9,10],15:["Tres bandidos del Ojo","🥷",24,13,4,6,45,17,18],
+16:["Lobos del Amo","🐺",20,12,4,6,40,17,18],17:["Estatua guardiana","🗿",30,15,5,10,60,19,20]};
+const ARMA={Guerrero:8,Mago:6,Pícaro:6,Clérigo:6,Arquero:8,Bárbaro:12},ATQ={Guerrero:"FUE",Mago:"INT",Pícaro:"DES",Clérigo:"SAB",Arquero:"DES",Bárbaro:"FUE"};
+function rodar(cb){const dv=$("dadoVisual");dv.classList.add("rodando");let v=0;
+const a=setInterval(()=>{dv.textContent="🎲 "+d20();if(navigator.vibrate)navigator.vibrate(15);
+if(++v>=8){clearInterval(a);dv.classList.remove("rodando");const d=d20();dv.textContent="🎲 "+d;cb(d)}},80)}
+function combate(){const b=EN[escena];E={n:b[0],ico:b[1],pv:b[2],pvMax:b[2],ca:b[3],atk:b[4],dan:b[5],xp:b[6],ok:b[7],mal:b[8]};turno=1;defensa=0;
+const iP=d20()+mod(P.at.DES),iE=d20()+2;
+$("historia").innerHTML=`⚔️ <b>¡Combate por turnos!</b><br>${E.ico} <b>${E.n}</b> · ❤️ ${E.pv}/${E.pvMax} · 🛡️ ${E.ca}<br>🎲 Iniciativa: tú <b>${iP}</b> contra <b>${iE}</b>. ${iP>=iE?"¡Empiezas tú!":"¡Empieza el enemigo!"}`;
+log(`⚔️ Combate contra ${E.n}, iniciativa ${iP} contra ${iE}`);
+if(iP<iE){$("opciones").innerHTML="";setTimeout(turnoE,900)}else menu()}
+function menu(){const at=ATQ[P.clase],m=mod(P.at[at]);
+$("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
+$("opciones").innerHTML=`<button onclick="atacar()">⚔️ Atacar (1d${ARMA[P.clase]})<br><small>${at} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,E.ca-m)}</b> o más · perfecto con <b>${Math.min(20,E.ca+6-m)}</b> (daño doble)</small></button>
+<button onclick="defenderse()">🛡️ Defenderte (+4 armadura)</button>
+<button onclick="pocion()">🧪 Poción (cura 1d8+2)</button>
+<button onclick="huir()">🏃 Huir (necesitas ${Math.max(2,13-mod(P.at.DES))} o más)</button>`}
+function atacar(){$("opciones").innerHTML="";const at=ATQ[P.clase],m=mod(P.at[at]),nec=Math.max(2,E.ca-m),perf=Math.min(20,E.ca+6-m);
+$("tirada").innerHTML=`🎯 Atacas a ${E.n}: necesitas <b>${nec}</b> o más. Tirando…`;
+rodar(d=>{let t;if(d==1)t="💥 <b>¡PIFIA!</b> Tu arma resbala.";
+else if(d==20||d>=perf){const dan=(1+Math.floor(Math.random()*ARMA[P.clase]))*2+Math.max(0,m);E.pv-=dan;t=`🌟 <b>¡GOLPE PERFECTO!</b> Sacaste ${d}: <b>${dan}</b> de daño.`}
+else if(d>=nec){const dan=1+Math.floor(Math.random()*ARMA[P.clase])+Math.max(0,m);E.pv-=dan;t=`✅ <b>¡Impacto!</b> ${d}${m>=0?"+":""}${m}=${d+m} contra ${E.ca}: <b>${dan}</b> de daño.`}
+else if(d>=nec-3){const dan=1+Math.floor(Math.random()*3);E.pv-=dan;t=`⚠️ <b>Roce:</b> sacaste ${d}, solo <b>${dan}</b> de daño.`}
+else t=`❌ <b>Fallo:</b> sacaste ${d}, necesitabas ${nec}.`;
+$("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));ficha();
+if(E.pv<=0)return victoria();
+$("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
+$("opciones").innerHTML=`<button onclick="turnoE()">▶ Turno del enemigo</button>`})}
+function defenderse(){defensa=4;$("opciones").innerHTML="";$("tirada").innerHTML="🛡️ Te cubres: armadura "+(P.ca+4)+" este turno.";setTimeout(turnoE,700)}
+function pocion(){const c=3+Math.floor(Math.random()*8);P.pv=Math.min(P.pvMax,P.pv+c);$("opciones").innerHTML="";
+$("tirada").innerHTML=`🧪 Recuperas <b>${c}</b> de vida. ❤️ ${P.pv}/${P.pvMax}`;ficha();setTimeout(turnoE,900)}
+function huir(){$("opciones").innerHTML="";const nec=Math.max(2,13-mod(P.at.DES));
+$("tirada").innerHTML=`🏃 Huir: necesitas <b>${nec}</b> o más. Tirando…`;
+rodar(d=>{if(d>=nec){$("tirada").innerHTML=`✅ Sacaste ${d}: ¡escapas!`;
+$("opciones").innerHTML=`<button onclick="ir(${E.mal})">▶ Continuar</button>`}
+else{$("tirada").innerHTML=`❌ Sacaste ${d}: te cortan la huida.`;setTimeout(turnoE,900)}})}
+function turnoE(){const nec=Math.max(2,P.ca+defensa-E.atk);
+$("tirada").innerHTML=`${E.ico} ${E.n} ataca: necesita <b>${nec}</b> o más contra tu armadura ${P.ca+defensa}. Tirando…`;
+rodar(d=>{let t;if(d==1)t=`💥 ¡${E.n} pifia y se tropieza!`;
+else if(d>=nec){const dan=1+Math.floor(Math.random()*E.dan);P.pv=Math.max(0,P.pv-dan);t=`🩸 ${E.n} sacó ${d}: pierdes <b>${dan}</b> de vida. ❤️ ${P.pv}/${P.pvMax}`}
+else t=`🛡️ ${E.n} sacó ${d}, necesitaba ${nec}: tu armadura aguanta.`;
+$("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));defensa=0;turno++;ficha();
+if(P.pv<=0){P.pv=1;$("historia").innerHTML="💀 Caes inconsciente…";
+$("opciones").innerHTML=`<button onclick="ir(${E.mal})">▶ Continuar</button>`;return}
+menu()})}
+function victoria(){P.xp+=E.xp;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax}
+$("historia").innerHTML=`🏆 <b>¡Victoria!</b> ${E.n} cae. ⭐ +${E.xp} experiencia.`;log(`🏆 Victoria contra ${E.n}`);ficha();
+const destino=E.ok;E=null;$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`}
+function elegir(i){const o=ESC[escena][1][i];
+if(EN[escena]&&(o[0].includes("Atacar")||o[0].includes("luchando")||escena==17))return combate();
+if(!o[1]){P.pv=P.pvMax;ficha();ir(0);return}
+const m=mod(P.at[o[1]]),nec=Math.max(2,o[2]-m),perf=Math.min(20,o[2]+6-m);$("opciones").innerHTML="";
+$("tirada").innerHTML=`🎯 «${o[0]}»: necesitas <b>${nec}</b> o más · perfecta con <b>${perf}</b>. Tirando…`;
+rodar(d=>{let g,txt,destino,xp,dan;
+if(d==1){g="💥 ¡PIFIA!";txt="Todo sale mal.";destino=o[4];xp=0;dan=6+Math.floor(Math.random()*5)}
+else if(d==20||d>=perf){g="🌟 ¡ACCIÓN PERFECTA!";txt="Lo bordas, sin daño.";destino=o[3];xp=35;dan=0}
+else if(d>=nec){g="✅ ÉXITO";txt="Lo consigues.";destino=o[3];xp=20;dan=0}
+else if(d>=nec-3){g="⚠️ ÉXITO PARCIAL";txt="Avanzas, pero sales tocado.";destino=o[3];xp=10;dan=2+Math.floor(Math.random()*4)}
+else{g="❌ FALLO";txt="No lo consigues.";destino=o[4];xp=0;dan=2+Math.floor(Math.random()*5)}
+$("tirada").innerHTML=`<b style="font-size:24px">${g}</b><br>🎲 Sacaste <b>${d}</b> ${m>=0?"+":""}${m} = <b>${d+m}</b> · necesitabas <b>${nec}</b> · perfecta con <b>${perf}</b><br>${txt}`+(xp?`<br>⭐ +${xp} experiencia`:"")+(dan?`<br>🩸 Pierdes ${dan} de vida`:"");
+log(`${g} d20=${d}, necesitabas ${nec} — ${o[0]}`);P.xp+=xp;P.pv=Math.max(1,P.pv-dan);
+if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;log("⭐ ¡Nivel "+P.nivel+"!")}
+if(destino==9)P.oro+=100;if(destino==11)P.pv=Math.min(P.pvMax,P.pv+8);if(destino==21)P.oro+=150;
+ficha();$("opciones").innerHTML=`<button onclick="ir(${destino})">▶ Continuar la historia</button>`})}
+function dado(n,doble){const a=1+Math.floor(Math.random()*n),b=doble?1+Math.floor(Math.random()*n):0;
+$("tirada").textContent=doble?`🎲 2d${n} = ${a} + ${b} = ${a+b}`:`🎲 d${n} = ${a}`;log($("tirada").textContent)}
+</script></body></html>
