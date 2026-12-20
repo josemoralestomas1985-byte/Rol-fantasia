@@ -22,6 +22,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#b07d2b;co
 <button class="alt" onclick="tirarAtributos()">🎲 Tirar 3d6 por atributo</button>
 <button id="btnCrear" onclick="crear()" disabled style="opacity:.45">🎲 Crear personaje y empezar</button></div>
 <div id="p2" class="oculto"><div class="panel" id="ficha"></div>
+<div class="panel"><h3 style="color:#e8b64c;text-align:center">🗺️ Mapa</h3><div id="mapa" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:8px auto"></div><div style="text-align:center;font-size:13px;color:#b89b6a">🧙 tú · ⚔️ enemigo · 🔎 investigar · 💰 tesoro · 👁️ horror · ⬛ sin explorar</div></div>
 <div class="panel"><div id="historia"></div><div id="opciones"></div><div id="dadoVisual"></div><div id="tirada"></div><div id="log"></div></div>
 <div class="panel"><h3 style="color:#e8b64c">🖼️ Retrato y misiones</h3><div class="dados" style="grid-template-columns:1fr 1fr">
 <label for="fotoInput" style="display:block;text-align:center;padding:10px 0;background:#4a3820;border-radius:12px;font-weight:bold;cursor:pointer">📷 Foto del personaje</label><button onclick="galeria()">🎨 Galería de retratos</button>
@@ -50,8 +51,8 @@ const mejor=Object.keys(AT).reduce((a,b)=>AT[a]>=AT[b]?a:b),sug={FUE:"Guerrero o
 $("tiradas").innerHTML=h+`<div style="margin-top:8px">✨ Tu mejor atributo es <b>${mejor} ${AT[mejor]}</b>: te iría bien ser <b>${sug}</b>.</div>`;
 $("btnCrear").disabled=false;$("btnCrear").style.opacity=1;if(navigator.vibrate)navigator.vibrate([40,60,40])}
 function crear(){if(!AT)return tirarAtributos();const p=PL[sel],pv=Math.max(6,p[3]+mod(AT.CON)*2);
-P={nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0,gemas:0,foto:"",retratos:[],misionDia:"",misionSem:"",cordura:0,cordMax:0,hab:{Buscar:30,Escuchar:30,Sigilo:30,Libros:25},pistas:[]};
-P.cordMax=P.at.SAB*4;P.cordura=P.cordMax;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir(0)}
+P={zona:0,nombre:$("nombre").value.trim()||"Sin nombre",clase:p[1],ico:p[0],pv,pvMax:pv,ca:p[4],oro:p[5],at:AT,equipo:p[6],nivel:1,xp:0,pociones:2,bono:0,mejCA:0,gemas:0,foto:"",retratos:[],misionDia:"",misionSem:"",cordura:0,cordMax:0,hab:{Buscar:30,Escuchar:30,Sigilo:30,Libros:25},pistas:[]};
+P.cordMax=P.at.SAB*4;P.cordura=P.cordMax;$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir()}
 function ficha(){$("ficha").innerHTML=`${P.foto?`<img src="${P.foto}" style="width:110px;height:110px;object-fit:cover;border-radius:14px;border:3px solid #e8b64c;display:block;margin:0 auto 8px">`:""}
 <h2 style="color:#e8b64c">${P.ico} ${P.nombre}</h2><div>${P.clase} · Nivel ${P.nivel} · 🪙 ${P.oro} · 💎 ${P.gemas||0} · 🛡️ CA ${P.ca}</div>
 <div style="margin-top:8px">❤️ Vida ${P.pv}/${P.pvMax}</div><div class="bar"><div class="fill" style="width:${100*P.pv/P.pvMax}%"></div></div>
@@ -61,59 +62,199 @@ ${Object.entries(P.at).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v} 
 <div style="margin-top:8px;font-size:14px">🎒 ${P.equipo} · 🧪 Pociones: ${P.pociones||0}</div>
 <div style="font-size:14px;margin-top:6px">🔎 ${Object.entries(P.hab||{}).map(([k,v])=>k+" "+v+"%").join(" · ")}</div>
 ${P.pistas&&P.pistas.length?`<div style="font-size:14px;margin-top:6px">📓 Pistas: ${P.pistas.join(" · ")}</div>`:""}`;guardar()}
-const ESC=[
-["🌙 Llegas de noche a Valdemora. Gritos desde el pozo: una anciana te agarra. «¡Han raptado a mi nieto! ¡Algo salió del pozo!»",[["Correr al pozo y bajar","FUE",12,1,2],["Preguntar qué vio","CAR",11,3,3],["Examinar las huellas","SAB",12,4,2],["🔎 Buscar pistas (Buscar %)","SAB",0,0,0]]],
-["🕳️ Bajas por la cuerda a una caverna húmeda. Dos trasgos con lanzas te cortan el paso.",[["¡Atacar!","FUE",13,5,6],["Intimidarlos","CAR",14,5,6],["Esconderte","DES",12,4,6]]],
-["💧 Caes a la caverna de un golpe. Dos trasgos te miran con las lanzas en alto.",[["¡Atacar!","FUE",13,5,6],["Rodar y esconderte","DES",13,4,6]]],
-["👵 «Era alto, ojos amarillos, olía a azufre». Te da una poción y una antorcha. «Tráemelo, por favor».",[["Bajar al pozo","DES",10,1,2]]],
-["👣 Huellas grandes con garras y azufre. Sigues el rastro a una caverna donde llora un niño.",[["Entrar en silencio","DES",12,7,6],["Entrar gritando","CAR",12,6,6]]],
-["⚔️ Tras los trasgos hay una puerta de piedra con una runa brillante. El niño llora al otro lado.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8],["📚 Consultar libros (Libros %)","INT",0,5,5]]],
-["🩸 Sales herido pero pasas. Al fondo, la puerta de piedra con la runa. El niño llora.",[["Empujar la puerta","FUE",14,7,8],["Estudiar la runa","INT",13,7,8]]],
-["🔥 Sala con altar de azufre: el niño atado y una criatura de ojos amarillos. «¡Otro juguete para el amo!»",[["Atacar a la criatura","FUE",15,9,10],["Liberar al niño","DES",14,9,10],["Hechizo / agua bendita","SAB",14,9,10]]],
-["🧱 La puerta no cede. Un túnel estrecho rodea la sala.",[["Arrastrarte por el túnel","DES",13,7,7]]],
-["🏆 ¡Victoria! La criatura se deshace en humo. La aldea te entrega 100 monedas. Pero en el altar quedó un medallón con un ojo amarillo que late como un corazón.",[["▶ Capítulo 2: el medallón del Ojo","SAB",10,11,11]]],
-["💀 Caes inconsciente y despiertas vendado en la posada. El niño sigue abajo.",[["↩ Volver a intentarlo",null,0,0,0]]],
-["👁️ CAPÍTULO 2. El medallón está caliente y el ojo te mira. «Es la marca del Amo. Su torre está en el bosque quemado. Rompe su espejo y la aldea será libre».",[["Examinar el medallón","INT",12,12,13],["Preguntar por el Amo","CAR",11,14,14]]],
-["🔮 Ves una torre negra y una puerta con el mismo ojo. Te cuelgas el medallón: ahora él también te ve.",[["Entrar en el bosque","DES",12,15,16]]],
-["🔥 El medallón quema tu mano y deja una marca de ojo. Algo aúlla en el bosque.",[["Correr a la torre","DES",13,15,16],["Avanzar en sombras","DES",12,15,16]]],
-["👵 «El Amo colecciona miradas. Quien lleva su medallón, lo guía… o lo caza». Te da un mapa y una cuerda.",[["Seguir el mapa","SAB",11,15,16]]],
-["🌲 Tres bandidos con la marca del ojo te cierran el paso. «El medallón, héroe».",[["¡Atacar!","FUE",14,17,18],["Negociar","CAR",13,17,18],["Escabullirte","DES",14,17,18],["🤫 Pasar en sigilo (Sigilo %)","DES",0,17,18]]],
-["🐺 Una red cae y los lobos del Amo te rodean entre la ceniza.",[["Abrirte paso luchando","FUE",14,17,18]]],
-["🗼 La torre negra no tiene ventanas. Una estatua con un ojo amarillo levanta su maza de piedra.",[["Empujar la puerta","FUE",15,19,20],["Estudiar la runa","INT",14,19,20],["Trepar la pared","DES",14,19,20]]],
-["⛓️ Despiertas encadenado en una celda. Tus cosas están en un rincón y las cadenas son viejas.",[["Forzar las cadenas","FUE",14,19,20],["Soltarte con maña","DES",13,19,20]]],
-["🪞 Un espejo enorme y dentro un ojo gigantesco. «Dame tu mirada y te daré todo lo que desees».",[["Romper el espejo","FUE",15,21,22],["Resistir su voz","SAB",14,21,22],["Engañar al Amo","CAR",15,21,22]]],
-["🧱 Caes a una cripta entre huesos de héroes con la marca del ojo. Arriba sigue la puerta.",[["Subir por las raíces","DES",13,19,19]]],
-["🏆 ¡El espejo estalla! La torre se desploma. Vuelves con 150 monedas y un mapa de una ciudad sumergida. Eso es el capítulo 3.",[["🎉 Fin del capítulo 2",null,0,0,0]]],
-["👁️ Tu mirada se pierde en el espejo y todo se vuelve amarillo. Despiertas en el bosque sin recuerdos.",[["↩ Volver a empezar",null,0,0,0]]]];
-const HORROR={7:["la criatura de ojos amarillos",8],11:["el ojo del medallón",6],15:["la marca del Ojo en los bandidos",4],17:["la estatua que te sigue con la mirada",6],19:["el ojo gigantesco del espejo",12]};
-const PISTAS={3:"El raptor huele a azufre",4:"Huellas con garras, no de trasgo",11:"El Amo colecciona miradas",14:"Romper el espejo libera la aldea",21:"Mapa de una ciudad sumergida"};
-function ir(n){escena=n;puedePueblo=1;guardar();
-if(PISTAS[n]&&P.pistas&&!P.pistas.includes(PISTAS[n])){P.pistas.push(PISTAS[n]);setTimeout(()=>log("📓 Pista anotada: "+PISTAS[n]),50)}
-if(HORROR[n]&&!P["horror"+n]){P["horror"+n]=1;setTimeout(()=>horror(n),60)}$("historia").textContent=ESC[n][0];
-$("opciones").innerHTML=ESC[n][1].map((o,i)=>{if(!o[1])return `<button onclick="elegir(${i})">${o[0]}</button>`;
-const m=mod(P.at[o[1]]);return `<button onclick="elegir(${i})">${o[0]}<br><small>${o[1]} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,o[2]-m)}</b> o más · perfecta con <b>${Math.min(20,o[2]+6-m)}</b> o más</small></button>`}).join("")}
-function horror(n){const [que,perdida]=HORROR[n],nec=Math.max(2,12-mod(P.at.SAB));
-$("tirada").innerHTML=`🧠 <b>Horror:</b> ves ${que}. Tirada de cordura: necesitas <b>${nec}</b> o más en el d20 (SAB). Tirando…`;
-rodar(d=>{if(d>=nec){$("tirada").innerHTML=`🧠 Sacaste ${d}: aguantas la mirada. Cordura intacta (${P.cordura}/${P.cordMax}).`}
-else{const pierde=1+Math.floor(Math.random()*perdida);P.cordura=Math.max(0,P.cordura-pierde);
-$("tirada").innerHTML=`😱 Sacaste ${d} y necesitabas ${nec}: pierdes <b>${pierde}</b> de cordura. 🧠 ${P.cordura}/${P.cordMax}`+(P.cordura<=0?"<br>🌀 ¡Tu mente se rompe! Despiertas en la posada, temblando.":"");
-if(P.cordura<=0){P.cordura=Math.floor(P.cordMax/2);P.pv=Math.max(1,Math.floor(P.pv/2));setTimeout(()=>ir(0),2500)}}
-log($("tirada").textContent);ficha()})}
-function habilidad(nombre){if(!P||E){$("tirada").innerHTML="🔎 Ahora no.";return}
-const v=P.hab[nombre],d=1+Math.floor(Math.random()*100);
-$("dadoVisual").textContent="🎲 "+d;
-if(d<=v){const mejora=1+Math.floor(Math.random()*5);P.hab[nombre]=Math.min(95,v+mejora);
-$("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d} de ${v}% ✅ ¡Éxito! La habilidad mejora +${mejora}% (ahora ${P.hab[nombre]}%).`}
-else $("tirada").innerHTML=`🔎 <b>${nombre}</b>: sacaste ${d} y necesitabas ${v} o menos ❌ Fallo.`;
-log($("tirada").textContent);ficha()}
+const LUGARES=["una caverna húmeda","un bosque quemado","una torre sin ventanas","un cementerio bajo la luna","una aldea abandonada","un templo hundido","una mina oscura","un pantano de niebla","un castillo en ruinas","una cueva de cristal","un barco varado","un mercado nocturno"];
+const SERES=[["Trasgos","👹",16,12,3,6],["Lobos de ceniza","🐺",18,12,4,6],["Bandidos del Ojo","🥷",22,13,4,6],["Esqueletos","💀",20,13,4,8],["Cultistas","👁️",24,13,5,8],["Araña gigante","🕷️",26,14,5,8],["Gólem de piedra","🗿",34,15,5,10],["Vampiro menor","🧛",30,15,6,10]];
+const EVENTOS=["Algo se mueve entre las sombras y te observa.","Huellas recientes cruzan el suelo.","Se oye un llanto a lo lejos.","Una puerta entreabierta cruje sola.","El aire huele a azufre y a lluvia.","Unas runas brillan débilmente en la pared.","Alguien ha dejado una hoguera aún caliente.","El silencio es demasiado perfecto."];
+const TESOROS=["una bolsa de monedas","una poción olvidada","una gema pequeña","un amuleto de plata","un mapa rasgado"];
+const PISTAS_R=["El Amo colecciona miradas","La campana despierta a los ahogados","No mires el ojo amarillo","El medallón late cerca del peligro","Los cultistas temen la luz del alba"];
+let ACT=null,MAPA=null,PX=2,PY=2;
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+function nuevoMapa(){MAPA=[];for(let y=0;y<5;y++){MAPA[y]=[];for(let x=0;x<5;x++){
+const r=Math.random();MAPA[y][x]={tipo:r<.45?"combate":r<.7?"investigar":r<.85?"tesoro":"horror",visto:0}}}
+PX=2;PY=2}
+function pintarMapa(){if(!MAPA)nuevoMapa();const ico={combate:"⚔️",investigar:"🔎",tesoro:"💰",horror:"👁️"};
+$("mapa").innerHTML=MAPA.map((fila,y)=>fila.map((c,x)=>{
+const aqui=x==PX&&y==PY;return `<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:8px;background:${aqui?"#b07d2b":c.visto?"#3a2a16":"#241a0f"};border:2px solid ${aqui?"#e8b64c":"#4a3820"}">${aqui?"🧙":c.visto?ico[c.tipo]:"⬛"}</div>`}).join("")).join("")}
+function mover(dx,dy){let nx=PX+dx,ny=PY+dy;
+if(nx<0||nx>4||ny<0||ny>4){nuevoMapa();log("🗺️ Sales a una región nueva: mapa nuevo generado.")}
+else{PX=nx;PY=ny}
+ir()}
+function seguir(){pintarMapa();
+$("opciones").innerHTML=`<button onclick="mover(0,-1)">⬆️ Ir al norte</button><button onclick="mover(0,1)">⬇️ Ir al sur</button>
+<button onclick="mover(-1,0)">⬅️ Ir al oeste</button><button onclick="mover(1,0)">➡️ Ir al este</button>`}
+function generar(){if(!MAPA)nuevoMapa();MAPA[PY][PX].visto=1;P.zona=(P.zona||0)+1;const dif=11+Math.min(6,Math.floor(P.zona/4))+Math.floor(Math.random()*3);
+const lugar=azar(LUGARES),ser=azar(SERES),celda=MAPA[PY][PX].tipo,tipo=celda=="combate"?.2:celda=="investigar"?.6:celda=="tesoro"?.8:.95;
+let texto=`🗺️ Zona ${P.zona}: llegas a ${lugar}. ${azar(EVENTOS)}`;
+let opciones=[];
+if(tipo<.45){texto+=` De pronto aparece: ${ser[1]} <b>${ser[0]}</b>.`;
+opciones=[{t:"⚔️ ¡Atacar!",tipo:"combate",ser},{t:"🤫 Pasar en sigilo (Sigilo %)",tipo:"hab",hab:"Sigilo"},
+{t:"Intimidarlo o negociar",at:"CAR",cd:dif},{t:"Huir a otra zona",at:"DES",cd:dif-1}]}
+else if(tipo<.7){texto+=` Parece un buen sitio para investigar.`;
+opciones=[{t:"🔎 Buscar pistas (Buscar %)",tipo:"hab",hab:"Buscar"},{t:"👂 Escuchar (Escuchar %)",tipo:"hab",hab:"Escuchar"},
+{t:"📚 Estudiar las runas (Libros %)",tipo:"hab",hab:"Libros"},{t:"Seguir adelante",at:"SAB",cd:dif-2}]}
+else if(tipo<.85){texto+=` Hay algo escondido aquí, quizá ${azar(TESOROS)}.`;
+opciones=[{t:"🔎 Registrar el lugar (Buscar %)",tipo:"hab",hab:"Buscar",tesoro:1},
+{t:"Forzar el escondite",at:"FUE",cd:dif},{t:"Seguir adelante",at:"DES",cd:dif-2}]}
+else{texto+=` Un ojo amarillo se abre en la oscuridad y te mira fijamente.`;
+opciones=[{t:"Resistir su mirada",at:"SAB",cd:dif+1,horror:1},{t:"Cerrar los ojos y avanzar",at:"DES",cd:dif},
+{t:"Gritarle que se marche",at:"CAR",cd:dif+2,horror:1}]}
+ACT={texto,opciones,dif};return ACT}
+function ir(n){puedePueblo=1;const a=generar();guardar();pintarMapa();
+$("historia").innerHTML=a.texto;
+$("opciones").innerHTML=a.opciones.map((o,i)=>{
+if(o.tipo=="combate")return `<button onclick="elegir(${i})">${o.t}<br><small>Combate por turnos contra ${o.ser[1]} ${o.ser[0]}</small></button>`;
+if(o.tipo=="hab")return `<button onclick="elegir(${i})">${o.t}<br><small>Necesitas sacar ${P.hab[o.hab]} o menos en el d100</small></button>`;
+const m=mod(P.at[o.at]);return `<button onclick="elegir(${i})">${o.t}<br><small>${o.at} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,o.cd-m)}</b> o más · perfecta con <b>${Math.min(20,o.cd+6-m)}</b> o más</small></button>`}).join("")}
+function recompensa(perfecta){const oro=10+Math.floor(Math.random()*40)+(perfecta?30:0);P.oro+=oro;
+let extra="";if(Math.random()<.3){P.pociones++;extra=" y una poción 🧪"}
+if(Math.random()<.25){const pista=azar(PISTAS_R);if(!P.pistas.includes(pista)){P.pistas.push(pista);extra+=" · 📓 pista: "+pista}}
+return `🪙 +${oro} monedas${extra}`}
+function horrorTirada(){const nec=Math.max(2,12-mod(P.at.SAB));
+$("tirada").innerHTML=`🧠 <b>Horror:</b> necesitas <b>${nec}</b> o más en el d20 (SAB). Tirando…`;
+rodar(d=>{if(d>=nec)$("tirada").innerHTML=`🧠 Sacaste ${d}: aguantas la mirada. Cordura intacta (${P.cordura}/${P.cordMax}).`;
+else{const pierde=1+Math.floor(Math.random()*8);P.cordura=Math.max(0,P.cordura-pierde);
+$("tirada").innerHTML=`😱 Sacaste ${d}, necesitabas ${nec}: pierdes <b>${pierde}</b> de cordura. 🧠 ${P.cordura}/${P.cordMax}`;
+if(P.cordura<=0){P.cordura=Math.floor(P.cordMax/2);P.pv=Math.max(1,Math.floor(P.pv/2));
+$("tirada").innerHTML+="<br>🌀 Tu mente se rompe: despiertas temblando en otra zona."}}
+log($("tirada").textContent);ficha();
+$("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`})}
 function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
-const EN={1:["Dos trasgos","👹",18,12,3,6,30,5,6],2:["Dos trasgos","👹",18,12,3,6,30,5,6],
-7:["Criatura de ojos amarillos","👁️",26,14,5,8,50,9,10],15:["Tres bandidos del Ojo","🥷",24,13,4,6,45,17,18],
-16:["Lobos del Amo","🐺",20,12,4,6,40,17,18],17:["Estatua guardiana","🗿",30,15,5,10,60,19,20]};
 const ARMA={Guerrero:8,Mago:6,Pícaro:6,Clérigo:6,Arquero:8,Bárbaro:12},ATQ={Guerrero:"FUE",Mago:"INT",Pícaro:"DES",Clérigo:"SAB",Arquero:"DES",Bárbaro:"FUE"};
 function rodar(cb){const dv=$("dadoVisual");dv.classList.add("rodando");let v=0;
 const a=setInterval(()=>{dv.textContent="🎲 "+d20();if(navigator.vibrate)navigator.vibrate(15);
 if(++v>=8){clearInterval(a);dv.classList.remove("rodando");const d=d20();dv.textContent="🎲 "+d;cb(d)}},80)}
-function combate(){puedePueblo=0;const b=EN[escena];E={n:b[0],ico:b[1],pv:b[2],pvMax:b[2],ca:b[3],atk:b[4],dan:b[5],xp:b[6],ok:b[7],mal:b[8]};turno=1;defensa=0;
+function combate(ser){puedePueblo=0;const escala=1+Math.floor((P.zona||1)/6);
+E={n:ser[0],ico:ser[1],pv:ser[2]+escala*2,pvMax:ser[2]+escala*2,ca:ser[3],atk:ser[4],dan:ser[5],xp:25+escala*5};turno=1;defensa=0;
 const iP=d20()+mod(P.at.DES),iE=d20()+2;
-$("historia").innerHTML=`⚔️ <b>¡Combate por turnos!</b><br>${E.ico} <b>${E.n}</b> · ❤️ ${E.pv}/${E.pvMax} · 🛡️ ${E.ca}<br>🎲 Iniciativa: tú <b>
+$("historia").innerHTML=`⚔️ <b>¡Combate por turnos!</b><br>${E.ico} <b>${E.n}</b> · ❤️ ${E.pv}/${E.pvMax} · 🛡️ ${E.ca}<br>🎲 Iniciativa: tú <b>${iP}</b> contra <b>${iE}</b>. ${iP>=iE?"¡Empiezas tú!":"¡Empieza el enemigo!"}`;
+log(`⚔️ Combate contra ${E.n}, iniciativa ${iP} contra ${iE}`);
+if(iP<iE){$("opciones").innerHTML="";setTimeout(turnoE,900)}else menu()}
+function menu(){const at=ATQ[P.clase],m=mod(P.at[at]);
+$("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
+$("opciones").innerHTML=`<button onclick="atacar()">⚔️ Atacar (1d${ARMA[P.clase]})<br><small>${at} ${m>=0?"+":""}${m} · necesitas <b>${Math.max(2,E.ca-m)}</b> o más · perfecto con <b>${Math.min(20,E.ca+6-m)}</b> (daño doble)</small></button>
+<button onclick="defenderse()">🛡️ Defenderte (+4 armadura)</button>
+<button onclick="pocion()">🧪 Poción x${P.pociones||0} (cura 1d8+2)</button>
+<button onclick="huir()">🏃 Huir (necesitas ${Math.max(2,13-mod(P.at.DES))} o más)</button>`}
+function atacar(){$("opciones").innerHTML="";const at=ATQ[P.clase],m=mod(P.at[at]),nec=Math.max(2,E.ca-m),perf=Math.min(20,E.ca+6-m);
+$("tirada").innerHTML=`🎯 Atacas a ${E.n}: necesitas <b>${nec}</b> o más. Tirando…`;
+rodar(d=>{let t;if(d==1)t="💥 <b>¡PIFIA!</b> Tu arma resbala.";
+else if(d==20||d>=perf){const dan=(1+Math.floor(Math.random()*ARMA[P.clase]))*2+Math.max(0,m)+(P.bono||0);E.pv-=dan;t=`🌟 <b>¡GOLPE PERFECTO!</b> Sacaste ${d}: <b>${dan}</b> de daño.`}
+else if(d>=nec){const dan=1+Math.floor(Math.random()*ARMA[P.clase])+Math.max(0,m)+(P.bono||0);E.pv-=dan;t=`✅ <b>¡Impacto!</b> ${d}${m>=0?"+":""}${m}=${d+m} contra ${E.ca}: <b>${dan}</b> de daño.`}
+else if(d>=nec-3){const dan=1+Math.floor(Math.random()*3);E.pv-=dan;t=`⚠️ <b>Roce:</b> sacaste ${d}, solo <b>${dan}</b> de daño.`}
+else t=`❌ <b>Fallo:</b> sacaste ${d}, necesitabas ${nec}.`;
+$("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));ficha();
+if(E.pv<=0)return victoria();
+$("historia").innerHTML=`⚔️ Turno ${turno}<br>${E.ico} <b>${E.n}</b> · ❤️ ${Math.max(0,E.pv)}/${E.pvMax} · 🛡️ ${E.ca}`;
+$("opciones").innerHTML=`<button onclick="turnoE()">▶ Turno del enemigo</button>`})}
+function defenderse(){defensa=4;$("opciones").innerHTML="";$("tirada").innerHTML="🛡️ Te cubres: armadura "+(P.ca+4)+" este turno.";setTimeout(turnoE,700)}
+function pocion(){if(!P.pociones){$("tirada").innerHTML="🧪 ¡No te quedan pociones! Cómpralas en la tienda de Valdemora.";return}
+P.pociones--;const c=3+Math.floor(Math.random()*8);P.pv=Math.min(P.pvMax,P.pv+c);$("opciones").innerHTML="";
+$("tirada").innerHTML=`🧪 Recuperas <b>${c}</b> de vida. ❤️ ${P.pv}/${P.pvMax} · quedan ${P.pociones}`;ficha();setTimeout(turnoE,900)}
+function huir(){$("opciones").innerHTML="";const nec=Math.max(2,13-mod(P.at.DES));
+$("tirada").innerHTML=`🏃 Huir: necesitas <b>${nec}</b> o más. Tirando…`;
+rodar(d=>{if(d>=nec){$("tirada").innerHTML=`✅ Sacaste ${d}: ¡escapas a otra zona!`;E=null;
+$("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`}
+else{$("tirada").innerHTML=`❌ Sacaste ${d}: te cortan la huida.`;setTimeout(turnoE,900)}})}
+function turnoE(){const nec=Math.max(2,P.ca+defensa-E.atk);
+$("tirada").innerHTML=`${E.ico} ${E.n} ataca: necesita <b>${nec}</b> o más contra tu armadura ${P.ca+defensa}. Tirando…`;
+rodar(d=>{let t;if(d==1)t=`💥 ¡${E.n} pifia y se tropieza!`;
+else if(d>=nec){const dan=1+Math.floor(Math.random()*E.dan);P.pv=Math.max(0,P.pv-dan);t=`🩸 ${E.n} sacó ${d}: pierdes <b>${dan}</b> de vida. ❤️ ${P.pv}/${P.pvMax}`}
+else t=`🛡️ ${E.n} sacó ${d}, necesitaba ${nec}: tu armadura aguanta.`;
+$("tirada").innerHTML=t;log(t.replace(/<[^>]+>/g,""));defensa=0;turno++;ficha();
+if(P.pv<=0){P.pv=Math.max(1,Math.floor(P.pvMax/2));E=null;$("historia").innerHTML="💀 Caes inconsciente y despiertas vendado en otra zona…";
+$("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`;return}
+menu()})}
+function victoria(){P.xp+=E.xp;let sube=0;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;sube=1}
+$("historia").innerHTML=`🏆 <b>¡Victoria!</b> ${E.n} cae. ⭐ +${E.xp} experiencia.<br>${recompensa(0)}`;log(`🏆 Victoria contra ${E.n}`);ficha();
+E=null;if(sube)menuAtributo(0);else $("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`}
+function elegir(i){puedePueblo=0;const o=ACT.opciones[i];
+if(o.tipo=="combate")return combate(o.ser);
+if(o.tipo=="hab"){const v=P.hab[o.hab],d=1+Math.floor(Math.random()*100);
+$("dadoVisual").textContent="🎲 "+d;
+if(d<=v){const mejora=1+Math.floor(Math.random()*5);P.hab[o.hab]=Math.min(95,v+mejora);
+$("tirada").innerHTML=`🔎 <b>${o.hab}</b>: sacaste ${d} de ${v}% ✅ Éxito, mejora +${mejora}% (ahora ${P.hab[o.hab]}%).<br>${recompensa(0)}`;
+$("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`}
+else{$("tirada").innerHTML=`🔎 <b>${o.hab}</b>: sacaste ${d}, necesitabas ${v} o menos ❌ Fallo. Elige otra acción.`;
+puedePueblo=1;$("opciones").innerHTML=ACT.opciones.map((x,j)=>`<button onclick="elegir(${j})">${x.t}</button>`).join("")}
+log($("tirada").textContent);ficha();return}
+const m=mod(P.at[o.at]),nec=Math.max(2,o.cd-m),perf=Math.min(20,o.cd+6-m);$("opciones").innerHTML="";
+$("tirada").innerHTML=`🎯 «${o.t}»: necesitas <b>${nec}</b> o más · perfecta con <b>${perf}</b>. Tirando…`;
+rodar(d=>{let g,txt,xp,dan;
+if(d==1){g="💥 ¡PIFIA!";txt="Todo sale mal.";xp=0;dan=6+Math.floor(Math.random()*5)}
+else if(d==20||d>=perf){g="🌟 ¡ACCIÓN PERFECTA!";txt="Lo bordas, sin daño.";xp=35;dan=0}
+else if(d>=nec){g="✅ ÉXITO";txt="Lo consigues.";xp=20;dan=0}
+else if(d>=nec-3){g="⚠️ ÉXITO PARCIAL";txt="Avanzas, pero sales tocado.";xp=10;dan=2+Math.floor(Math.random()*4)}
+else{g="❌ FALLO";txt="No lo consigues.";xp=0;dan=2+Math.floor(Math.random()*5)}
+$("tirada").innerHTML=`<b style="font-size:24px">${g}</b><br>🎲 Sacaste <b>${d}</b> ${m>=0?"+":""}${m} = <b>${d+m}</b> · necesitabas <b>${nec}</b> · perfecta con <b>${perf}</b><br>${txt}`+(xp?`<br>⭐ +${xp} experiencia`:"")+(dan?`<br>🩸 Pierdes ${dan} de vida`:"")+(xp?`<br>${recompensa(d>=perf)}`:"");
+log(`${g} d20=${d}, necesitabas ${nec} — ${o.t}`);P.xp+=xp;P.pv=Math.max(1,P.pv-dan);
+let sube=0;if(P.xp>=100){P.xp-=100;P.nivel++;P.pvMax+=6;P.pv=P.pvMax;sube=1;log("⭐ ¡Nivel "+P.nivel+"!")}
+ficha();
+if(o.horror&&d<nec)return horrorTirada();
+if(sube)menuAtributo(0);else $("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`})}
+function menuAtributo(destino){destinoPendiente=destino;
+$("historia").innerHTML=`⭐ <b>¡Nivel ${P.nivel}!</b> Vida máxima +6 y curado del todo.<br>Elige <b>un atributo</b> para subirlo +1, como en la mesa de verdad:`;
+$("opciones").innerHTML=["FUE","DES","CON","INT","SAB","CAR"].map(k=>
+`<button onclick="subirAtributo('${k}')">⬆️ ${k} ${P.at[k]} → ${P.at[k]+1} (${fmt(P.at[k]+1)})</button>`).join("")}
+function subirAtributo(k){P.at[k]++;if(k=="CON"){P.pvMax+=2;P.pv+=2}if(k=="SAB"){P.cordMax+=4;P.cordura+=4}
+log("⬆️ "+k+" sube a "+P.at[k]);ficha();
+$("tirada").innerHTML=`⬆️ <b>${k}</b> ahora es <b>${P.at[k]} (${fmt(P.at[k])})</b>.`;
+$("opciones").innerHTML=`<button onclick="seguir()">🗺️ Elegir camino en el mapa</button>`}
+function ponerFoto(inp){const f=inp.files[0];if(!f)return;if(!P){$("tirada").innerHTML="📷 Primero crea tu personaje.";return}const img=new Image();
+img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=220;
+const x=c.getContext("2d"),m=Math.min(img.width,img.height);
+x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,220,220);
+P.foto=c.toDataURL("image/jpeg",.8);ficha();$("tirada").innerHTML="📷 ¡Retrato puesto en tu ficha! Queda guardado con la partida."};
+img.src=URL.createObjectURL(f)}
+const RETRATOS=[["🐉","Dragón anciano",10],["🧙","Archimago",15],["👑","Rey guerrero",20],["🌙","Sacerdotisa lunar",15],["💀","Caballero oscuro",25],["🦄","Unicornio",30]];
+function galeria(){if(!P)return;$("historia").innerHTML=`🎨 <b>Galería de retratos</b> · 💎 ${P.gemas||0} gemas<br>Desbloquea retratos especiales con gemas de las misiones:`;
+$("opciones").innerHTML=RETRATOS.map((r,i)=>P.retratos&&P.retratos.includes(i)
+?`<button onclick="usarRetrato(${i})">${r[0]} ${r[1]} · usar</button>`
+:`<button onclick="comprarRetrato(${i})">🔒 ${r[0]} ${r[1]} · 💎 ${r[2]}</button>`).join("")+
+`<button class="alt" onclick="ir()">↩ Volver</button>`}
+function comprarRetrato(i){const r=RETRATOS[i];
+if((P.gemas||0)<r[2]){$("tirada").innerHTML="💎 No tienes gemas suficientes. Haz las misiones diarias y semanales.";return}
+P.gemas-=r[2];if(!P.retratos)P.retratos=[];P.retratos.push(i);ficha();galeria();
+$("tirada").innerHTML=`🎨 ¡Retrato desbloqueado: ${r[0]} ${r[1]}!`}
+function usarRetrato(i){P.ico=RETRATOS[i][0];P.foto="";ficha();ir();
+$("tirada").innerHTML=`🖼️ Ahora tu retrato es ${RETRATOS[i][0]} ${RETRATOS[i][1]}.`}
+function misiones(){if(!P)return;const hoy=new Date().toISOString().slice(0,10);
+const sem=hoy.slice(0,4)+"-S"+Math.ceil((new Date()-new Date(new Date().getFullYear(),0,1))/6048e5);
+$("historia").innerHTML=`📅 <b>Misiones</b> · 💎 ${P.gemas||0} gemas<br>🗓️ Diaria: entra a jugar hoy → <b>+5 💎</b> ${P.misionDia==hoy?"✅ cobrada":""}<br>📆 Semanal: juega esta semana → <b>+20 💎</b> ${P.misionSem==sem?"✅ cobrada":""}`;
+$("opciones").innerHTML=(P.misionDia==hoy?"":`<button onclick="cobrarMision('dia')">🗓️ Cobrar misión diaria (+5 💎)</button>`)+
+(P.misionSem==sem?"":`<button onclick="cobrarMision('sem')">📆 Cobrar misión semanal (+20 💎)</button>`)+
+`<button class="alt" onclick="ir()">↩ Volver</button>`}
+function cobrarMision(t){const hoy=new Date().toISOString().slice(0,10);
+if(t=="dia"){P.misionDia=hoy;P.gemas=(P.gemas||0)+5}else{
+P.misionSem=hoy.slice(0,4)+"-S"+Math.ceil((new Date()-new Date(new Date().getFullYear(),0,1))/6048e5);P.gemas=(P.gemas||0)+20}
+ficha();misiones();$("tirada").innerHTML=`💎 ¡Gemas cobradas! Tienes ${P.gemas}.`}
+function comprarGemas(){$("historia").innerHTML=`💎 <b>Conseguir gemas</b><br>Ahora mismo las gemas se ganan gratis con las misiones diarias y semanales.<br>💳 El pago con tarjeta, PayPal, Google Pay o criptomonedas llegará cuando el juego esté en Google Play, con su sistema de compras dentro de la app: es la forma segura y la que exige la tienda.`;
+$("opciones").innerHTML=`<button onclick="misiones()">📅 Ir a las misiones</button><button class="alt" onclick="ir()">↩ Volver</button>`}
+function guardar(avisa){if(!P)return;try{localStorage.setItem("rol_fantasia_save",JSON.stringify({P,escena}))}catch(e){}
+if(avisa)$("tirada").innerHTML="💾 Partida guardada: "+P.nombre+", nivel "+P.nivel+"."}
+function pintarContinuar(){let g=null;try{g=JSON.parse(localStorage.getItem("rol_fantasia_save"))}catch(e){}
+if(g&&g.P)$("continuar").innerHTML=`<button onclick="continuar()">▶ Continuar: ${g.P.ico} ${g.P.nombre} · ${g.P.clase} nivel ${g.P.nivel} · ❤️ ${g.P.pv}/${g.P.pvMax}</button><button class="alt" onclick="borrarPartida()">🗑 Borrar partida guardada</button>`}
+function continuar(){const g=JSON.parse(localStorage.getItem("rol_fantasia_save"));P=g.P;escena=g.escena||0;
+if(P.pociones==null)P.pociones=2;if(!P.cordMax){P.cordMax=P.at.SAB*4;P.cordura=P.cordMax}if(!P.hab)P.hab={Buscar:30,Escuchar:30,Sigilo:30,Libros:25};if(!P.pistas)P.pistas=[];$("p1").classList.add("oculto");$("p2").classList.remove("oculto");ficha();ir();
+log("▶ Partida recuperada: "+P.nombre)}
+function borrarPartida(){localStorage.removeItem("rol_fantasia_save");$("continuar").innerHTML=""}
+function pueblo(){if(E||!puedePueblo){$("tirada").innerHTML="🏘️ Ahora no: termina primero lo que estás haciendo.";return}
+$("historia").innerHTML=`🏘️ <b>Valdemora</b> · 🪙 ${P.oro} monedas · ❤️ ${P.pv}/${P.pvMax} · 🧪 ${P.pociones} pociones<br>La posadera te sonríe y el herrero afila una espada.`;
+$("opciones").innerHTML=`<button onclick="descansar()">🏠 Dormir en la posada (10 monedas, vida al máximo)</button>
+<button onclick="comprar(1)">🧪 Comprar poción (20 monedas)</button>
+<button onclick="comprar(2)">🛡️ Mejorar armadura +1 (100 monedas)${P.mejCA>=3?" · máximo":""}</button>
+<button onclick="comprar(3)">⚔️ Mejorar arma +2 daño (100 monedas)${P.bono>=4?" · máximo":""}</button>
+<button class="alt" onclick="ir()">↩ Volver a la aventura</button>`}
+function descansar(){if(P.pv>=P.pvMax){$("tirada").innerHTML="🏠 Ya estás a tope de vida.";return}
+if(P.oro<10){$("tirada").innerHTML="🏠 No tienes 10 monedas para la posada.";return}
+P.oro-=10;P.pv=P.pvMax;P.cordura=Math.min(P.cordMax,(P.cordura||0)+10);ficha();pueblo();$("tirada").innerHTML="🏠 Duermes como un héroe. ❤️ Vida al máximo y 🧠 +10 de cordura."}
+function comprar(q){const precio=q==1?20:100;
+if(q==2&&P.mejCA>=3||q==3&&P.bono>=4){$("tirada").innerHTML="Ya no se puede mejorar más.";return}
+if(P.oro<precio){$("tirada").innerHTML="🪙 No tienes monedas suficientes.";return}
+P.oro-=precio;let t="";if(q==1){P.pociones++;t="🧪 Poción comprada. Tienes "+P.pociones+"."}
+if(q==2){P.ca++;P.mejCA++;t="🛡️ Armadura mejorada: CA "+P.ca+"."}
+if(q==3){P.bono+=2;t="⚔️ Arma mejorada: +"+P.bono+" de daño."}
+ficha();pueblo();$("tirada").innerHTML=t}
+pintarContinuar();
+function dado(n,doble){const a=1+Math.floor(Math.random()*n),b=doble?1+Math.floor(Math.random()*n):0;
+$("tirada").textContent=doble?`🎲 2d${n} = ${a} + ${b} = ${a+b}`:`🎲 d${n} = ${a}`;log($("tirada").textContent)}
+</script></body></html>
